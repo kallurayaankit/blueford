@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 const assets = new Map([
+  ['/landscape.svg', ['landscape.svg', 'image/svg+xml']],
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/app.js', ['app.js', 'text/javascript']],
@@ -8,7 +9,7 @@ const assets = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']],
 ]);
-const port = Number(process.env.PORT || 4173);
+const port = Number(process.env.PORT || 4183);
 http.createServer(async (req, res) => {
   const headers = {
     'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",

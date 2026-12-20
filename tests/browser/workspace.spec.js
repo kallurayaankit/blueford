@@ -23,6 +23,7 @@ test('create, move, edit, comment, filter, and reload from the user entry point'
   await expect(dialog.getByText('Ready for review <script>alert(1)</script>', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
   await page.getByLabel('Search issues').fill('verified release');
+  await page.locator('.filters summary').click();
   await page.getByLabel('Filter by priority').selectOption('Urgent');
   await page.getByLabel('Filter by type').selectOption('Feature');
   await page.getByLabel('Filter by assignee').selectOption('Jamie Chen');
@@ -38,7 +39,8 @@ test('create, move, edit, comment, filter, and reload from the user entry point'
   expect(errors).toEqual([]);
 });
 test('new project, milestone, and issue stay scoped and appear on roadmap', async ({ page }) => {
-  await page.goto('/'); await page.getByRole('button', { name: 'Create project', exact: true }).click();
+  await page.goto('/'); await page.locator('.projects summary').click();
+  await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Project name').fill('Launch lab'); await dialog.getByLabel('Project key').fill('LAB');
   await dialog.getByRole('button', { name: 'Create project', exact: true }).click();
@@ -53,6 +55,7 @@ test('new project, milestone, and issue stay scoped and appear on roadmap', asyn
   await dialog.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Done');
   await dialog.getByRole('button', { name: 'Create issue', exact: true }).click();
   await expect(page.locator('.milestone')).toContainText('1 of 1 issues complete');
+  await page.locator('.projects summary').click();
   await page.getByRole('button', { name: 'Atlas website', exact: true }).click();
   await expect(page.getByText('Lab-only task')).toHaveCount(0);
 });
@@ -89,6 +92,7 @@ test('identical issue names in two projects cannot cross-update status', async (
   await page.goto('/');
   const title = 'Shared synthetic issue name';
   for (const project of ['Atlas website', 'Orbit mobile']) {
+    await page.locator('.projects summary').click();
     await page.getByRole('button', { name: project, exact: true }).click();
     await page.getByRole('button', { name: 'New issue', exact: true }).click();
     await page.getByRole('dialog').getByLabel('Title', { exact: true }).fill(title);
@@ -96,10 +100,34 @@ test('identical issue names in two projects cannot cross-update status', async (
     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
   }
   await page.getByLabel('Status for ORB-12', { exact: true }).selectOption('Done');
+  await page.locator('.projects summary').click();
   await page.getByRole('button', { name: 'Atlas website', exact: true }).click();
   await expect(page.getByLabel('Status for ATL-11', { exact: true })).toHaveValue('Backlog');
   await page.reload();
   await expect(page.getByLabel('Status for ATL-11', { exact: true })).toHaveValue('Backlog');
+  await page.locator('.projects summary').click();
   await page.getByRole('button', { name: 'Orbit mobile', exact: true }).click();
   await expect(page.getByLabel('Status for ORB-12', { exact: true })).toHaveValue('Done');
+});
+test('dragging an issue changes its column and persists after reload', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Blueford/);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const card = page.locator('.issue-card').filter({ hasText: 'Fix navigation on smaller screens' });
+  const done = page.getByRole('region', { name: 'Done', exact: true });
+  await card.dragTo(done, { targetPosition: { x: 35, y: 18 } });
+  await expect(done).toContainText('Fix navigation on smaller screens');
+  await page.reload();
+  await expect(page.getByLabel('Status for ATL-3', { exact:true })).toHaveValue('Backlog');
+  await expect(done).toContainText('Fix navigation on smaller screens');
+});
+test('the board keeps all four columns in view at compact desktop width', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 900 });
+  await page.goto('/');
+  const columns = page.locator('.column');
+  await expect(columns).toHaveCount(4);
+  const tops = await columns.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+  await expect(page.getByRole('heading', { name: 'Done', exact: true })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

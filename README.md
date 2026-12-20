@@ -1,14 +1,14 @@
 # Blueford
 
-A calmer place to move work forward. Blueford is an original, lightweight project and issue tracker inspired by the broad project-management ideas in [Redmine](https://www.redmine.org/). It uses no Redmine source, assets, branding, or private work data.
+Blueford is an original, lightweight project and issue tracker inspired by the broad project-management ideas in [Redmine](https://www.redmine.org/). It uses no Redmine source, assets, branding, or private work data.
 
-**Version 1.0 is a single-user, local-browser application, not a production team-hosting service.**
+**Blueford runs locally for one person.** It saves your projects in this browser.
 
 ![Blueford project board](docs/blueford-desktop.png)
 
 ## Run locally
 
-Install Node.js 22 or newer (Node 24 recommended), then:
+Install Node.js 22 or newer (Node 24 recommended) and run these commands.
 
 ```sh
 git clone https://github.com/kallurayaankit/blueford.git
@@ -16,23 +16,23 @@ cd blueford
 npm start
 ```
 
-Open **http://127.0.0.1:4173** in a modern browser. No runtime dependencies, database, build step, API keys, or accounts are required. Keep that exact address and port to return to the same saved workspace. Stop the server with Ctrl+C. `PORT` can select another local port; each origin has separate browser storage.
+Open **http://127.0.0.1:4183** in a modern browser. No runtime dependencies, database, build step, API keys, or accounts are required. Keep that exact address and port to return to the same saved workspace. Stop the server with Ctrl+C. If you used a previous port, set `PORT` to that number when launching Blueford with the port free. Each origin has separate browser storage.
 
 On Windows, use `npm.cmd start` if PowerShell blocks `npm.ps1`.
 
 ## What works
 
-- Multiple project workspaces; create a project with a unique issue key.
+- Open **Projects** to switch workspaces or create a project with a unique issue key.
 - Create and edit issues with descriptions, status, priority, type, assignee, and milestone.
-- Board and table views; move issues using the labeled status selector on each card or table row.
-- Combined search and status, priority, type, and assignee filters.
+- Drag a card to another column on desktop or use **Move** on any card. In **List**, choose a status directly in the row.
+- Press `/` to search. Open **Filters** to combine status, priority, type and assignee.
 - Plain-text comments and timestamped change history; project activity feed.
 - Milestones with due dates, linked issues, and completion progress.
-- Automatic local persistence and JSON workspace export.
+- Changes save locally. Download a JSON copy from **My workspace → Export workspace** (the person icon on phones).
 - Responsive mobile board, native form validation, keyboard controls, focus indicators, and modal dialogs.
 - Recovery screen for unreadable storage; save errors are visible and do not silently replace the in-memory workspace.
 
-The first visit creates three synthetic example projects. The assignee names are fixed fictional labels, not real accounts. You can create your own projects and ignore the examples. Board movement uses a selector rather than drag-and-drop. Filters and selected views reset after reload; issue data persists.
+The first visit creates three synthetic example projects. Assignees are fixed fictional labels. You can create your own projects and ignore the examples. Filters and views reset on reload. Projects and issues persist.
 
 ## Data, privacy, and security
 
@@ -58,7 +58,7 @@ Browser: index.html + style.css + app.js
 Node server.js: loopback-only static asset allowlist
 ```
 
-`model.js` owns validation, synthetic fixtures, mutations, filters, and versioned persistence. `app.js` handles rendering and forms, cloning state before each save so failures do not leave an unsaved success state. `style.css` provides the original responsive interface. The deliberately small vanilla JavaScript architecture has no framework or production dependency chain.
+`model.js` owns validation, synthetic fixtures, mutations, filters, and versioned persistence. `app.js` handles rendering and forms, cloning state before each save so failures do not leave an unsaved success state. `style.css` provides a compact 2010s-style interface with tabbed navigation and responsive panels. The deliberately small vanilla JavaScript architecture has no framework or production dependency chain.
 
 ## Development and regression tests
 
@@ -69,7 +69,7 @@ npm test
 npm run test:e2e
 ```
 
-On Linux CI, install browser system dependencies with `npx playwright install --with-deps chromium`. `npm run check` runs both suites. Browser tests start the same `npm start` entry point and use isolated synthetic workspaces. They cover creating/editing issues, status movement, reload persistence, combined filtering, comments and literal HTML text, project isolation, milestones, a 390-pixel viewport, corrupt storage, stale tabs, and the static server boundary. Model tests cover validation and storage failures. GitHub Actions runs the checks on pushes and pull requests and retains failure reports for seven days.
+On Linux CI, install browser system dependencies with `npx playwright install --with-deps chromium`. `npm run check` runs both suites. Browser tests start the same `npm start` entry point and use isolated synthetic workspaces. They cover creating/editing issues, status movement, reload persistence, combined filtering, comments and literal HTML text, project isolation, milestones, drag-and-drop, 390- and 960-pixel viewports, corrupt storage, stale tabs, and the static server boundary. Model tests cover validation and storage failures. GitHub Actions runs the checks on pushes and pull requests and retains failure reports for seven days.
 
 The browser suite currently targets Chromium. Safari, Firefox, assistive-technology behavior, large datasets, and production hosting are not certified by this release. See [verification notes](docs/verification.md) for the release evidence.
 
