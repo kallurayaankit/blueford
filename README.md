@@ -1,6 +1,6 @@
 # Blueford
 
-Blueford is an original, lightweight project and issue tracker inspired by the broad project-management ideas in [Redmine](https://www.redmine.org/). It uses no Redmine source, assets, branding, or private work data.
+Blueford is a lightweight, open-source project and issue tracker. Organize work across projects, drag issues between columns, and track progress toward milestones.
 
 **Blueford runs locally for one person.** It saves your projects in this browser.
 
@@ -81,4 +81,4 @@ See [AGENTS.md](AGENTS.md) for the project conventions. Keep fixtures synthetic,
 
 ## License
 
-MIT. Blueford is an independent project and is not affiliated with Redmine.
+Blueford is available under the [MIT License](LICENSE).
