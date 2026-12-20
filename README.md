@@ -1,0 +1,84 @@
+# Blueford
+
+A calmer place to move work forward. Blueford is an original, lightweight project and issue tracker inspired by the broad project-management ideas in [Redmine](https://www.redmine.org/). It uses no Redmine source, assets, branding, or private work data.
+
+**Version 1.0 is a single-user, local-browser application, not a production team-hosting service.**
+
+![Blueford project board](docs/blueford-desktop.png)
+
+## Run locally
+
+Install Node.js 22 or newer (Node 24 recommended), then:
+
+```sh
+git clone https://github.com/kallurayaankit/blueford.git
+cd blueford
+npm start
+```
+
+Open **http://127.0.0.1:4173** in a modern browser. No runtime dependencies, database, build step, API keys, or accounts are required. Keep that exact address and port to return to the same saved workspace. Stop the server with Ctrl+C. `PORT` can select another local port; each origin has separate browser storage.
+
+On Windows, use `npm.cmd start` if PowerShell blocks `npm.ps1`.
+
+## What works
+
+- Multiple project workspaces; create a project with a unique issue key.
+- Create and edit issues with descriptions, status, priority, type, assignee, and milestone.
+- Board and table views; move issues using the labeled status selector on each card or table row.
+- Combined search and status, priority, type, and assignee filters.
+- Plain-text comments and timestamped change history; project activity feed.
+- Milestones with due dates, linked issues, and completion progress.
+- Automatic local persistence and JSON workspace export.
+- Responsive mobile board, native form validation, keyboard controls, focus indicators, and modal dialogs.
+- Recovery screen for unreadable storage; save errors are visible and do not silently replace the in-memory workspace.
+
+The first visit creates three synthetic example projects. The assignee names are fixed fictional labels, not real accounts. You can create your own projects and ignore the examples. Board movement uses a selector rather than drag-and-drop. Filters and selected views reset after reload; issue data persists.
+
+## Data, privacy, and security
+
+All project data lives in `localStorage` under `blueford.workspace.v1`, on the current browser profile and origin. The local Node server serves only the named application assets and favicon. It has no data API and binds to `127.0.0.1`; it does not receive your issue content. The app loads no external fonts, analytics, or remote assets.
+
+- Browser data is **not encrypted by this app**. Anyone with access to your browser profile, or scripts running on the same origin, may access it. Do not store credentials or sensitive records.
+- Clearing site data, private browsing, changing browsers, or changing the URL/port can remove or isolate your workspace. Export a JSON copy before clearing data. Exports contain all issue details and comments; keep them private. Version 1 has export only, with no built-in backup import UI.
+- Storage has browser-dependent limits. A quota or permission error is shown; the failed update is not presented as saved.
+- Revision checks prevent ordinary stale-tab overwrites, but `localStorage` is not transactional. Use one editing tab at a time; simultaneous writes can still race.
+- No sign-in, permissions, server database, cloud sync, collaborative editing, invitations, notifications, uploads, or time tracking. Assignees and comment attribution are local labels, not verified identities. Activity is an editable local record, not an audit log.
+- User text is escaped and rendered as plain text. The server sends a restrictive Content Security Policy and does not serve the repository, dependency directory, or arbitrary files.
+- Do not expose the development server to the internet or use it to host a team. That requires authentication, authorization, a durable server database, backups, deployment hardening, and a separate security review.
+
+## Architecture
+
+```text
+Browser: index.html + style.css + app.js
+                     |
+                 model.js
+                     |
+             browser localStorage
+
+Node server.js: loopback-only static asset allowlist
+```
+
+`model.js` owns validation, synthetic fixtures, mutations, filters, and versioned persistence. `app.js` handles rendering and forms, cloning state before each save so failures do not leave an unsaved success state. `style.css` provides the original responsive interface. The deliberately small vanilla JavaScript architecture has no framework or production dependency chain.
+
+## Development and regression tests
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+npm run test:e2e
+```
+
+On Linux CI, install browser system dependencies with `npx playwright install --with-deps chromium`. `npm run check` runs both suites. Browser tests start the same `npm start` entry point and use isolated synthetic workspaces. They cover creating/editing issues, status movement, reload persistence, combined filtering, comments and literal HTML text, project isolation, milestones, a 390-pixel viewport, corrupt storage, stale tabs, and the static server boundary. Model tests cover validation and storage failures. GitHub Actions runs the checks on pushes and pull requests and retains failure reports for seven days.
+
+The browser suite currently targets Chromium. Safari, Firefox, assistive-technology behavior, large datasets, and production hosting are not certified by this release. See [verification notes](docs/verification.md) for the release evidence.
+
+If Chromium is already installed for automation, `BLUEFORD_BROWSER` may point to that executable for local checks. Leave it unset in CI to use Playwright's pinned browser. Generate fresh synthetic screenshots with `node scripts/capture.mjs` after installing the browser.
+
+## Contributing
+
+See [AGENTS.md](AGENTS.md) for the project conventions. Keep fixtures synthetic, avoid adding external services by default, and run the regression suites before submitting changes.
+
+## License
+
+MIT. Blueford is an independent project and is not affiliated with Redmine.

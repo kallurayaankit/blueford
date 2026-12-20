@@ -1,0 +1,105 @@
+import { test, expect } from '@playwright/test';
+test('create, move, edit, comment, filter, and reload from the user entry point', async ({ page }) => {
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New issue', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Title', { exact: true }).fill('Regression: release checklist');
+  await dialog.getByLabel('Description', { exact: true }).fill('Prepare the first public release.');
+  await dialog.getByRole('combobox', { name: 'Priority', exact: true }).selectOption('Urgent');
+  await dialog.getByRole('combobox', { name: 'Type', exact: true }).selectOption('Feature');
+  await dialog.getByRole('combobox', { name: 'Assignee', exact: true }).selectOption('Jamie Chen');
+  await dialog.getByRole('combobox', { name: 'Milestone', exact: true }).selectOption('m2');
+  await dialog.getByRole('button', { name: 'Create issue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Regression: release checklist' })).toBeVisible();
+  await page.getByLabel('Status for ATL-11', { exact: true }).selectOption('In progress');
+  await page.reload();
+  await expect(page.getByLabel('Status for ATL-11', { exact: true })).toHaveValue('In progress');
+  await page.getByRole('button').filter({ has: page.getByRole('heading', { name: 'Regression: release checklist' }) }).click();
+  await dialog.getByLabel('Title', { exact: true }).fill('Regression: verified release');
+  await dialog.getByLabel('Comment', { exact: true }).fill('Ready for review <script>alert(1)</script>');
+  await dialog.getByRole('button', { name: 'Add comment', exact: true }).click();
+  await expect(dialog.getByLabel('Title', { exact: true })).toHaveValue('Regression: verified release');
+  await expect(dialog.getByText('Ready for review <script>alert(1)</script>', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await page.getByLabel('Search issues').fill('verified release');
+  await page.getByLabel('Filter by priority').selectOption('Urgent');
+  await page.getByLabel('Filter by type').selectOption('Feature');
+  await page.getByLabel('Filter by assignee').selectOption('Jamie Chen');
+  await expect(page.locator('.issue-card')).toHaveCount(1);
+  await page.getByLabel('Filter by status').selectOption('Done');
+  await expect(page.locator('.issue-card')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await page.locator('.tabs').getByRole('button', { name: 'List' }).click();
+  await expect(page.getByRole('table')).toContainText('Regression: verified release');
+  await page.reload();
+  await page.getByRole('button').filter({ has: page.getByRole('heading', { name: 'Regression: verified release' }) }).click();
+  await expect(dialog.getByText('Ready for review <script>alert(1)</script>', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('new project, milestone, and issue stay scoped and appear on roadmap', async ({ page }) => {
+  await page.goto('/'); await page.getByRole('button', { name: 'Create project', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Project name').fill('Launch lab'); await dialog.getByLabel('Project key').fill('LAB');
+  await dialog.getByRole('button', { name: 'Create project', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Launch lab', exact: true })).toBeVisible();
+  await page.locator('.tabs').getByRole('button', { name: 'Roadmap' }).click();
+  await page.getByRole('button', { name: 'New milestone' }).click();
+  await dialog.getByLabel('Milestone name').fill('First launch'); await dialog.getByLabel('Due date').fill('2027-04-12');
+  await dialog.getByRole('button', { name: 'Create milestone' }).click();
+  await page.getByRole('button', { name: 'New issue', exact: true }).click();
+  await dialog.getByLabel('Title', { exact: true }).fill('Lab-only task');
+  await dialog.getByRole('combobox', { name: 'Milestone', exact: true }).selectOption({ label: 'First launch' });
+  await dialog.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Done');
+  await dialog.getByRole('button', { name: 'Create issue', exact: true }).click();
+  await expect(page.locator('.milestone')).toContainText('1 of 1 issues complete');
+  await page.getByRole('button', { name: 'Atlas website', exact: true }).click();
+  await expect(page.getByText('Lab-only task')).toHaveCount(0);
+});
+test('390px mobile layout has no document overflow and supports issue creation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'New issue', exact: true }).click();
+  await page.getByRole('dialog').getByLabel('Title', { exact: true }).fill('Mobile task');
+  await page.getByRole('button', { name: 'Create issue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Mobile task', exact: true })).toBeVisible();
+  await page.getByLabel('Status for ATL-11').selectOption('Done');
+  await page.reload(); await expect(page.getByLabel('Status for ATL-11')).toHaveValue('Done');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('corrupt storage shows recovery UI without replacing saved bytes', async ({ page }) => {
+  await page.goto('/'); await page.evaluate(() => localStorage.setItem('blueford.workspace.v1', '{broken'));
+  await page.reload(); await expect(page.getByRole('heading', { name: 'Your workspace needs attention' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('blueford.workspace.v1'))).toBe('{broken');
+});
+test('another tab cannot silently overwrite newer data', async ({ page, context }) => {
+  await page.goto('/'); const other = await context.newPage(); await other.goto('/');
+  await page.getByLabel('Status for ATL-1', { exact: true }).selectOption('Done');
+  await other.getByLabel('Status for ATL-2', { exact: true }).selectOption('Done');
+  await expect(other.getByRole('status')).toContainText('changed in another tab');
+  await other.reload(); await expect(other.getByLabel('Status for ATL-1', { exact: true })).toHaveValue('Done');
+  await expect(other.getByLabel('Status for ATL-2', { exact: true })).toHaveValue('Backlog');
+});
+test('server serves only application assets and sends protective headers', async ({ request }) => {
+  const response = await request.get('/'); expect(response.status()).toBe(200);
+  expect(response.headers()['content-security-policy']).toContain("object-src 'none'");
+  for (const path of ['/package.json', '/.git/config', '/README.md', '/model.test.js']) expect((await request.get(path)).status()).toBe(404);
+});
+test('identical issue names in two projects cannot cross-update status', async ({ page }) => {
+  await page.goto('/');
+  const title = 'Shared synthetic issue name';
+  for (const project of ['Atlas website', 'Orbit mobile']) {
+    await page.getByRole('button', { name: project, exact: true }).click();
+    await page.getByRole('button', { name: 'New issue', exact: true }).click();
+    await page.getByRole('dialog').getByLabel('Title', { exact: true }).fill(title);
+    await page.getByRole('button', { name: 'Create issue', exact: true }).click();
+    await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
+  }
+  await page.getByLabel('Status for ORB-12', { exact: true }).selectOption('Done');
+  await page.getByRole('button', { name: 'Atlas website', exact: true }).click();
+  await expect(page.getByLabel('Status for ATL-11', { exact: true })).toHaveValue('Backlog');
+  await page.reload();
+  await expect(page.getByLabel('Status for ATL-11', { exact: true })).toHaveValue('Backlog');
+  await page.getByRole('button', { name: 'Orbit mobile', exact: true }).click();
+  await expect(page.getByLabel('Status for ORB-12', { exact: true })).toHaveValue('Done');
+});

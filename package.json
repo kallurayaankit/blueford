@@ -1,0 +1,15 @@
+{
+  "name": "blueford",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An original local-first project and issue tracker",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/model.test.js",
+    "test:e2e": "playwright test",
+    "check": "npm test && npm run test:e2e"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "@playwright/test": "1.58.2" }
+}
