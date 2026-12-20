@@ -13,7 +13,7 @@ Verified on December 20, 2026, using Node.js 24.16.0 on Windows and an isolated 
 - Failure-mode checks cover unreadable saved data, stale tabs, validation, storage quota errors, and the server's static asset allowlist.
 - `node --check` passed for the application, model, and server.
 
-The local browser run used the already installed Chromium via the optional `BLUEFORD_BROWSER` executable-path environment variable. The initial pinned browser download was interrupted by a computer disconnect. CI installs the browser version paired with the locked Playwright dependency and runs both suites on Linux. Its result is reported by the repository's Actions run; local results alone do not establish CI success.
+The local browser run used the already installed Chromium via the optional `BLUEFORD_BROWSER` executable-path environment variable. The initial pinned browser download was interrupted by a computer disconnect. CI installs the browser version paired with the locked Playwright dependency and runs both suites on Ubuntu 24.04, pinned to a supported OS for that Playwright version. Its result is reported by the repository's Actions run; local results alone do not establish CI success.
 
 ## Visual evidence
 
