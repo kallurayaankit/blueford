@@ -131,3 +131,39 @@ test('the board keeps all four columns in view at compact desktop width', async 
   await expect(page.getByRole('heading', { name: 'Done', exact: true })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+test('companies can evaluate a local project and contact the maintainer privately', async ({ page }) => {
+  const outbound = [];
+  await page.route('https://**/*', route => {
+    outbound.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('/');
+  const companies = page.getByRole('button', { name: 'For companies' });
+  const dialog = page.getByRole('dialog');
+  const footer = page.getByRole('contentinfo');
+  await companies.click();
+  await expect(dialog).toContainText('no shared accounts or cloud sync');
+  await expect(dialog.getByRole('link', { name: 'MIT License' })).toHaveAttribute('href', 'https://github.com/kallurayaankit/blueford/blob/main/LICENSE');
+  const contact = dialog.getByRole('link', { name: 'Contact Ankit on LinkedIn' });
+  const donation = footer.getByRole('link', { name: /donating on LinkedIn/ });
+  await expect(contact).toBeVisible();
+  await dialog.getByRole('button', { name: 'Create a project' }).click();
+  await dialog.getByLabel('Project name').fill('Pilot checklist');
+  await dialog.getByLabel('Project key').fill('PILOT');
+  await dialog.getByRole('button', { name: 'Create project' }).click();
+  await expect(page.getByRole('heading', { name: 'Pilot checklist' })).toBeVisible();
+  await expect(footer).toContainText('please consider a donation');
+  await expect(donation).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await companies.click();
+  for (const link of [contact, donation]) {
+    await expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/ankit-kalluraya/');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(companies).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(outbound).toEqual([]);
+});

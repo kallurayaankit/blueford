@@ -4,6 +4,8 @@ Blueford is a lightweight, open-source project and issue tracker. Organize work 
 
 **Blueford runs locally for one person.** It saves your projects in this browser.
 
+[Run locally](#run-locally) · [For companies](#for-companies) · [Contact Ankit on LinkedIn](https://www.linkedin.com/in/ankit-kalluraya/)
+
 ![Blueford project board](docs/blueford-desktop.png)
 
 ## Run locally
@@ -19,6 +21,14 @@ npm start
 Open **http://127.0.0.1:4183** in a modern browser. No runtime dependencies, database, build step, API keys, or accounts are required. Keep that exact address and port to return to the same saved workspace. Stop the server with Ctrl+C. If you used a previous port, set `PORT` to that number when launching Blueford with the port free. Each origin has separate browser storage.
 
 On Windows, use `npm.cmd start` if PowerShell blocks `npm.ps1`.
+
+## For companies
+
+Commercial use and customization are permitted under the [MIT License](LICENSE). Keep the copyright and permission notice with copies or substantial portions of the software.
+
+To evaluate Blueford, [run it locally](#run-locally) and choose **For companies → Create a project**. Try tracking one release using sample issues and milestones. Each browser has its own workspace. This edition has no shared accounts, central database or cloud sync.
+
+For setup questions, custom workflows or integration enquiries, [contact Ankit Kalluraya on LinkedIn](https://www.linkedin.com/in/ankit-kalluraya/). Include your company name and what you want to try. Keep confidential project and customer details out of your message. Blueford never attaches workspace data to these links.
 
 ## What works
 
@@ -82,3 +92,7 @@ See [AGENTS.md](AGENTS.md) for the project conventions. Keep fixtures synthetic,
 ## License
 
 Blueford is available under the [MIT License](LICENSE).
+
+## Support Blueford
+
+If Blueford saves you time, please consider a donation to support development. [Message Ankit on LinkedIn about donating](https://www.linkedin.com/in/ankit-kalluraya/). Donations are optional. Blueford does not collect payment details.

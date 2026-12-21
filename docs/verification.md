@@ -5,7 +5,8 @@ Checked using Node.js 24.16.0 on Windows and an isolated Chromium browser. Test 
 ## Local results
 
 - `npm test`: **9 passed**, no failures.
-- `npm run test:e2e`: **9 passed**, no failures.
+- `npm run test:e2e`: **10 passed**, no failures.
+- A company evaluation test creates a project and checks the licence, contact and donation links. It verifies a 360-pixel layout and confirms no outbound HTTPS requests while using the dialog. It does not send a message or process a payment.
 - Browser tests launch the application using `npm start` and interact with `http://127.0.0.1:4183` through rendered controls.
 - Verified issue creation, all editable issue fields, status movement, reload persistence, combined filters, comments, literal HTML text rendering, list view, milestone progress, and project isolation.
 - A dedicated scenario creates identically named issues in two different projects, moves only one, reloads, and verifies both statuses remain independently correct.

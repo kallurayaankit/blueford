@@ -145,7 +145,31 @@ input::placeholder, textarea::placeholder { color:#697991 }
 .Urgent { color:#bc2739 }
 .add-card { margin:4px auto; color:#376488; font-size:12px; font-weight:normal }
 .add-card:hover { text-decoration:underline }
-footer { font-size:12px; color:#627586; padding:15px 0 20px; text-align:center }
+.companies { color:white; padding:6px; text-shadow:0 -1px #163753; white-space:nowrap }
+.companies:hover { background:#102a4166 }
+footer {
+  margin:0 var(--gutter); padding:14px 0 20px; font-size:12px; color:var(--muted);
+  display:flex; flex-wrap:wrap; gap:7px 16px; justify-content:space-between;
+}
+footer a, .company-info a { color:var(--blue); text-underline-offset:2px }
+.support a { font-weight:bold; margin-left:3px }
+.company-info { font-size:14px }
+.company-info h3 { margin:15px 0 5px; font-size:15px; color:#254b6c }
+.company-info .primary, .contact-link { margin-top:10px }
+.company-info .contact-link {
+  display:inline-block; background:var(--bevel); border:1px solid #a9b9c7; border-radius:4px;
+  padding:7px 12px; text-decoration:none; font-weight:bold;
+}
+.company-info .contact-link:hover { text-decoration:underline }
+.privacy-note { margin-top:7px; color:var(--muted); font-size:12px }
+@media (max-width:850px) {
+  footer { justify-content:center; text-align:center }
+  .support a { display:block; margin:0; padding:6px 0 }
+}
+@media (max-width:410px) {
+  .companies { font-size:12px; padding-inline:2px }
+  .topbar .divider, .topbar .account summary svg:last-child { display:none }
+}
 .table-wrap, .milestone, .timeline, .empty-state {
   background:white; border:1px solid var(--line); border-radius:4px; box-shadow:var(--shadow);
 }

@@ -1,5 +1,6 @@
 import { STORAGE_KEY, STATUSES, PRIORITIES, TYPES, MEMBERS, load, save, createIssue, updateIssue, addComment, createProject, createMilestone, filterIssues } from './model.js';
 
+const contactUrl = 'https://www.linkedin.com/in/ankit-kalluraya/';
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#editor');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -75,6 +76,7 @@ function render() {
           <button data-action="project">${icon('add')} Create project</button>
         </nav>
       </details>
+      <button class="companies" data-action="companies" aria-haspopup="dialog">For companies</button>
       <span class="saved row">${icon('saved',16)} Saved locally</span>
       <details class="account">
         <summary aria-label="Workspace menu">${icon('person',16)}<span>My workspace</span>${icon('down',15)}</summary>
@@ -115,7 +117,12 @@ function render() {
           : view==='board' ? board(issues) : view==='list' ? list(issues) : view==='roadmap' ? roadmap() : activity()}
       </section>
     </main>
-    <footer>Blueford &middot; Local edition &nbsp; | &nbsp; Data is saved in this browser.</footer>`;
+    <footer>
+      <span>Blueford &middot; Saved in this browser only</span>
+      <span class="support">If Blueford helps you, please consider a donation.
+        <a href="${contactUrl}" target="_blank" rel="noopener noreferrer">Ask Ankit about donating on LinkedIn</a>
+      </span>
+    </footer>`;
 }
 function key(issue) {
   return `${data.projects.find(p => p.id === issue.projectId).key}-${issue.number}`;
@@ -187,6 +194,20 @@ function issueModal(issueId, status = 'Backlog') {
 }
 function projectModal() { openModal('<h2 id="dialog-title">Create a project</h2><form id="project-form"><label>Project name<input name="name" required maxlength="80" placeholder="e.g. Website refresh" autofocus></label><label>Project key<input name="key" required minlength="2" maxlength="6" pattern="[A-Za-z][A-Za-z0-9]{1,5}" placeholder="e.g. WEB"><small>2–6 letters or numbers, starting with a letter.</small></label><label>Description<textarea name="description" maxlength="500" rows="3"></textarea></label><p class="form-error" role="alert"></p><div class="form-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Create project</button></div></form>', 'Personal workspace'); }
 function milestoneModal() { openModal('<h2 id="dialog-title">Create a milestone</h2><form id="milestone-form"><label>Milestone name<input name="name" required maxlength="80" placeholder="e.g. First release" autofocus></label><label>Due date<input type="date" name="due"></label><label>Description<textarea name="description" maxlength="500" rows="3"></textarea></label><p class="form-error" role="alert"></p><div class="form-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Create milestone</button></div></form>'); }
+function companyModal() {
+  openModal(`<section class="company-info">
+    <h2 id="dialog-title">Try Blueford at work</h2>
+    <p>Companies can use and adapt Blueford under the
+      <a href="https://github.com/kallurayaankit/blueford/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>.</p>
+    <h3>Start a local project</h3>
+    <p>Try a release checklist or track bugs for one product. This edition saves work in one browser for one person. It has no shared accounts or cloud sync.</p>
+    <button class="primary" type="button" data-start-project>${icon('add',15)} Create a project</button>
+    <h3>Discuss your company’s needs</h3>
+    <p>Message Ankit Kalluraya with your company name, the workflow you want to try and any integrations you need. Leave out confidential information.</p>
+    <a class="contact-link" href="${contactUrl}" target="_blank" rel="noopener noreferrer">Contact Ankit on LinkedIn</a>
+    <p class="privacy-note">LinkedIn opens in a new tab. Blueford sends no workspace data.</p>
+  </section>`, 'Blueford for companies');
+}
 function dismiss() {
   const panel = openPanel();
   if (panel) { panel.open = false; panel.querySelector('summary').focus(); }
@@ -214,6 +235,7 @@ app.addEventListener('click', event => {
   else if (button.dataset.newStatus) issueModal(null, button.dataset.newStatus);
   else if (button.dataset.action === 'issue') issueModal();
   else if (button.dataset.action === 'project') projectModal();
+  else if (button.dataset.action === 'companies') companyModal();
   else if (button.dataset.action === 'milestone') milestoneModal();
   else if (button.dataset.action === 'clear') { filters = {}; render(); }
   else if (button.dataset.action === 'export') { download(JSON.stringify(data, null, 2)); toast('Workspace exported. Keep your backup somewhere safe.'); }
@@ -271,7 +293,13 @@ app.addEventListener('input', event => {
     const search = document.querySelector('#search'); search.focus(); search.setSelectionRange(position, position);
   }
 });
-dialog.addEventListener('click', event => { if (event.target.closest('[data-close]')) closeModal(); });
+dialog.addEventListener('click', event => {
+  if (event.target.closest('[data-close]')) closeModal();
+  if (event.target.closest('[data-start-project]')) {
+    closeModal();
+    projectModal();
+  }
+});
 dialog.addEventListener('cancel', () => { if (lastFocus?.isConnected) lastFocus.focus(); });
 dialog.addEventListener('submit', event => {
   event.preventDefault();
