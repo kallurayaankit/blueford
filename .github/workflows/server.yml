@@ -31,11 +31,16 @@ jobs:
       - run: bundle exec ruby bin/rails db:migrate
       - run: bundle exec ruby bin/rails zeitwerk:check blueford:preflight
       - run: bundle exec ruby bin/rails test
-      - uses: actions/setup-node@v4
+      - if: always()
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-      - working-directory: .
+      - if: always()
+        working-directory: .
         run: |
           npm ci
           npx playwright install --with-deps chromium
           npx playwright test -c server/playwright.config.js
+      - if: failure()
+        working-directory: .
+        run: head -100 test-results/*/error-context.md || true

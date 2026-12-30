@@ -11,7 +11,7 @@
   <label>Points <%= f.number_field :points, value: issue.points, min: 0, max: 10000 %></label>
   <% Plan::KINDS.each do |kind| %>
     <label><%= kind.capitalize %>
-      <select name="<%= kind %>_id" data-plans>
+      <select name="<%= kind %>_id" aria-label="<%= kind.capitalize %>" data-plans>
         <option value="">None</option>
         <% @plans.select { |plan| plan.kind == kind }.each do |plan| %>
           <option value="<%= plan.id %>" data-project="<%= plan.project_id %>" <%= "selected" if issue["#{kind}_id"] == plan.id %>><%= plan.name %></option>

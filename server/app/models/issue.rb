@@ -17,7 +17,7 @@ class Issue < ApplicationRecord
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATES }
   validates :priority, inclusion: { in: PRIORITIES }
-  validates :points, numericality: { only_integer: true, in: 0..10000 }
+  validates :points, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 10000 }
   validate do
     next unless project
     ws = project.workspace

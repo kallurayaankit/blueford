@@ -17,7 +17,7 @@
     <label><input type="checkbox" id="shortcuts"> Enable letter shortcuts and / to search</label>
   </div>
 </dialog>
-<% if @me.editor? && @projects.any? %>
+<% if @me.editor? && @projects.any? && !@issue %>
 <dialog id="new-issue" aria-labelledby="new-heading">
   <button data-close class="close">Close</button><h2 id="new-heading">New issue</h2>
   <%= render "form", issue: Issue.new(project: @project || @projects.first) %>

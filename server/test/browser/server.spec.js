@@ -18,10 +18,11 @@ test('from sign in to shared board, roadmap and read-only access', async ({ page
   await page.locator('summary').filter({hasText:'Add release'}).click();
   await field('Plan name').fill('Spring');
   await button('Add to roadmap').click();
+  await expect(page.getByRole('link',{name:'Spring'})).toBeVisible();
   await nav('Board').click();
   await page.keyboard.press('c');
   await field('Title').fill('Review the design');
-  await field('Release').selectOption({ label:'Spring' });
+  await page.getByRole('combobox',{name:'Release', exact:true}).selectOption({ label:'Spring' });
   await button('Create issue').click();
   await field('Comment').fill('Approved');
   await button('Add comment').click();
