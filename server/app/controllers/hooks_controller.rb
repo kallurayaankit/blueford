@@ -31,9 +31,17 @@ class HooksController < ActionController::API
     else
       remote_id = body["remote_id"].to_s
     end
-    return head :accepted unless ExternalLink.exists?(source: source, remote_id: remote_id)
+    if config["kind"] == "bridge"
+      return head :forbidden unless config.fetch("operations").include?(body["operation"])
+      return head :bad_request unless body["issue_id"].is_a?(Integer)
+      return head :not_found unless Issue.exists?(project_id: config.fetch("project_id"), id: body["issue_id"])
+      payload = body.slice("issue_id", "operation", "body", "status", "version")
+    else
+      return head :accepted unless ExternalLink.exists?(source: source, remote_id: remote_id)
+      payload = { remote_id: remote_id }
+    end
     Receipt.create_or_find_by!(source: source, external_id: "hook:#{delivery}") do |row|
-      row.payload = { remote_id: remote_id }
+      row.payload = payload
       row.available_at = Time.current
     end
     head :accepted

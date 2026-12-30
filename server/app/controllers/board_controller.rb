@@ -90,11 +90,12 @@ class BoardController < ApplicationController
   def sync
     issue = @workspace.issues.find(params[:id])
     config = Extensions.all.fetch(params[:source].to_s, {})
-    raise Work::Invalid, "Connection unavailable" if config["disabled"] || config["kind"] == "webhook" || config["project_id"] != issue.project_id
+    raise Work::Invalid, "Connection unavailable" if config["disabled"] || %w[webhook bridge].include?(config["kind"]) || config["project_id"] != issue.project_id
     remote = params[:remote_id].to_s
     raise Work::Invalid, "Enter the numeric external ID" unless remote.match?(/\A[1-9]\d{0,18}\z/)
     link = issue.external_links.find_or_initialize_by(source: params[:source])
     raise Work::Invalid, "This issue is already linked." if link.persisted? && link.remote_id != remote
+    raise Work::Stale, "Conflicts changed. Review again." if params[:resolution].present? && params[:review] != link.review_key
     link.remote_id = remote
     ExternalLink.transaction do
       link.save!

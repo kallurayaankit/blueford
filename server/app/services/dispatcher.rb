@@ -21,7 +21,9 @@ class Dispatcher
       end
       begin
         model.transaction(requires_new: true) do
-          if job.is_a?(Receipt)
+          if job.is_a?(Receipt) && config["kind"] == "bridge"
+            apply_bridge(job, config)
+          elsif job.is_a?(Receipt)
             link = ExternalLink.find_by!(source: name, remote_id: job.payload.fetch("remote_id"))
             Synchronize.new(config, link).call(job.payload)
           elsif job.event.issue.project_id != config["project_id"]
@@ -37,6 +39,24 @@ class Dispatcher
         fail_job(job, error)
       end
       true
+    end
+  end
+
+  def self.apply_bridge(job, config)
+    payload = job.payload
+    project = Project.find(config.fetch("project_id"))
+    actor = project.workspace.users.find(config.fetch("actor_id"))
+    command = Work.new(actor, origin: job.source)
+    issue = project.issues.find(payload.fetch("issue_id"))
+    operation = payload.fetch("operation")
+    raise Work::Invalid, "Operation disabled" unless config.fetch("operations").include?(operation)
+    if operation == "comment"
+      command.comment(issue.id, payload.fetch("body"))
+    elsif operation == "status"
+      command.write(id: issue.id, project_id: project.id, version: payload.fetch("version"),
+        fields: { status: payload.fetch("status") })
+    else
+      raise Work::Invalid, "Invalid operation"
     end
   end
 

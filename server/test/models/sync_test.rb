@@ -2,6 +2,33 @@ require "test_helper"
 require "minitest/mock"
 
 class SyncTest < ActiveSupport::TestCase
+  test "manifest validation and disabled incompatible plugins" do
+    initial = ENV["BLUEFORD_EXTENSIONS"]
+    ENV["BLUEFORD_EXTENSIONS"] = { unsupported: { api: 2, kind: "webhook", project_id: 1 } }.to_json
+    assert_raises(RuntimeError) { Extensions.all }
+    ENV["BLUEFORD_EXTENSIONS"] = { unsupported: { api: 2, disabled: true } }.to_json
+    assert task("Allowed").persisted?
+  ensure
+    ENV["BLUEFORD_EXTENSIONS"] = initial
+  end
+
+  test "issue providers map close and reopen, descriptions are opt-in" do
+    calls = []
+    transport = Object.new
+    transport.define_singleton_method(:request) do |method, url, _headers, body = nil|
+      calls << [method, url, body && JSON.parse(body)]
+      {title: "Test", state: "open", body: "Private"}.to_json
+    end
+    %w[github gitlab].each do |kind|
+      provider = Provider.new({"project"=>"org/demo", "kind"=>kind, "token_env"=>"RAILS_ENV"}, "12", transport: transport)
+      assert_equal({"title"=>"Test", "closed"=>false}, provider.read)
+      provider.push("closed"=>true)
+      assert_equal(kind == "github" ? {"state"=>"closed"} : {"state_event"=>"close"}, calls.last.last)
+      provider.push("closed"=>false)
+      assert_equal(kind == "github" ? {"state"=>"open"} : {"state_event"=>"reopen"}, calls.last.last)
+    end
+  end
+
   class Fake
     attr_reader :remote, :calls
     def initialize(fields)

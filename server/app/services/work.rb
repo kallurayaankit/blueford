@@ -10,7 +10,7 @@ class Work
   # Every graph mutation takes the same workspace lock. This serializes cycle and WIP checks.
   def write(project_id:, fields:, id: nil, version: nil, blockers: nil, legacy: {})
     @ws.with_lock do
-      raise Invalid, "Editor access required" unless @user.reload.editor?
+      raise Invalid, "Editor access required" unless @user.reload.editor? && @user.workspace_id == @ws.id
       project = @ws.projects.find(project_id)
       issue = id ? project.issues.find(id) : project.issues.new
       if id && issue.lock_version.to_s != version.to_s

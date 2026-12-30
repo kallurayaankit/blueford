@@ -27,6 +27,7 @@ class Synchronize
         elsif request.dig("expected", field) == pair && @link.conflicts[field] == pair
           request["resolution"]
         end
+        decision = nil if decision == "local" && @config["read_only"]
         case decision
         when "remote"
           pull[field] = value
