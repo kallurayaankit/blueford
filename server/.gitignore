@@ -1,0 +1,7 @@
+/.bundle
+/log
+/tmp
+/coverage
+/db/schema.rb
+.env
+/vendor/bundle

@@ -1,0 +1,33 @@
+name: Blueford Server
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: blueford_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:5432:5432']
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/blueford_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          working-directory: server
+          bundler-cache: true
+      - run: cat Gemfile.lock
+      - run: bundle exec ruby -rrails -rpg -e 'puts Rails.version, PG.library_version'
+      - run: bundle exec ruby bin/rails db:migrate
+      - run: bundle exec ruby bin/rails zeitwerk:check blueford:preflight
