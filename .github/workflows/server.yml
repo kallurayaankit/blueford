@@ -41,6 +41,12 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npx playwright test -c server/playwright.config.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blueford-server-preview
+          path: test-results/preview/*.png
+          retention-days: 7
+          if-no-files-found: error
       - if: failure()
         working-directory: .
         run: head -100 test-results/*/error-context.md || true

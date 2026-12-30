@@ -27,7 +27,10 @@ test('from sign in to shared board, roadmap and read-only access', async ({ page
   await button('Save plan').click();
   await expect(page.getByText(/0 of 0 leaf issues complete/)).toContainText('0 / 5 points');
   await nav('Board').click();
+  await expect(page.locator('[data-lane="Backlog"]')).toBeVisible();
+  await page.waitForLoadState('domcontentloaded');
   await page.keyboard.press('c');
+  await expect(page.getByRole('dialog',{name:'New issue'})).toBeVisible();
   await field('Title').fill('Review the design');
   await page.getByRole('combobox',{name:'Release', exact:true}).selectOption({ label:'Spring' });
   await button('Create issue').click();
@@ -73,6 +76,13 @@ test('import the Local sample, combine filters and reuse a saved view', async ({
   });
   await page.getByRole('button',{name:'Import workspace'}).click();
   await expect(page.locator('.card .title')).toHaveCount(data.issues.length);
+  if (process.env.CI) {
+    await page.setViewportSize({width:1440,height:1024});
+    await page.screenshot({path:'test-results/preview/board.png',fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:'test-results/preview/phone.png',fullPage:true});
+    await page.setViewportSize({width:1280,height:800});
+  }
   await page.getByLabel('Filter by priority').selectOption('High');
   await page.getByLabel('Filter by kind').selectOption('Bug');
   await page.getByRole('button',{name:'Apply'}).click();

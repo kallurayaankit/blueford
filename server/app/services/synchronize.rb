@@ -24,7 +24,7 @@ class Synchronize
           "remote"
         elsif snapshot.key?(field) && snapshot[field] == value
           "local"
-        elsif request.dig("expected", field) == pair && @link.conflicts[field] == pair
+        elsif request["expected"].is_a?(Hash) && request["expected"][field] == pair && @link.conflicts[field] == pair
           request["resolution"]
         end
         decision = nil if decision == "local" && @config["read_only"]

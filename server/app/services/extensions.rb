@@ -9,6 +9,9 @@ class Extensions
   def self.all
     JSON.parse(ENV.fetch("BLUEFORD_EXTENSIONS", "{}")).each do |name, config|
       raise "Invalid extension ID" unless name.match?(/\A[a-z0-9_-]{1,48}\z/)
+      %w[disabled read_only sync_description].each do |flag|
+        raise "Expected a boolean for #{flag}" if config.key?(flag) && ![true, false].include?(config[flag])
+      end
       next if config["disabled"] == true
       raise "Incompatible extension #{name}" unless config["api"] == API && KINDS.include?(config["kind"])
       raise "Invalid project" unless config["project_id"].is_a?(Integer)
@@ -22,7 +25,7 @@ class Extensions
         address = URI.parse(config.fetch("url"))
         raise "HTTPS required" unless address.is_a?(URI::HTTPS) && address.host && !address.userinfo && !address.fragment
       else
-        ENV.fetch(config.fetch("token_env"))
+        raise "Missing API token for #{name}" if ENV.fetch(config.fetch("token_env")).blank?
         raise "Invalid actor" unless config["actor_id"].is_a?(Integer)
         case config["kind"]
         when "jira"

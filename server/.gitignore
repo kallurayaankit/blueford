@@ -4,4 +4,7 @@
 /coverage
 /db/schema.rb
 .env
+.env.*
+/config/master.key
+/config/credentials/*.key
 /vendor/bundle

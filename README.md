@@ -2,7 +2,9 @@
 
 Blueford is a lightweight, open-source project and issue tracker. Organize work across projects, drag issues between columns, and track progress toward milestones.
 
-**Blueford runs locally for one person.** It saves your projects in this browser.
+**Blueford Local** runs on one computer for one person. It saves your projects in this browser. The instructions and screenshots below cover Local.
+
+**[Blueford Server preview](server/README.md)** adds a self-hosted Rails and PostgreSQL workspace with shared boards, member roles, cross-project releases and optional integrations. [Set up a pilot](server/README.md#start-a-private-pilot) · [Connect tools](server/INTEGRATIONS.md) · [Plan an upgrade](server/OPERATIONS.md). Moving data from Local requires an explicit export and import.
 
 [Run locally](#run-locally) · [For companies](#for-companies) · [Contact Ankit on LinkedIn](https://www.linkedin.com/in/ankit-kalluraya/)
 

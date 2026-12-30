@@ -102,6 +102,9 @@ class BoardController < ApplicationController
     raise Work::Invalid, "Connection unavailable" if config["disabled"] || %w[webhook bridge].include?(config["kind"]) || config["project_id"] != issue.project_id
     remote = params[:remote_id].to_s
     raise Work::Invalid, "Enter the numeric external ID" unless remote.match?(/\A[1-9]\d{0,18}\z/)
+    unless params[:resolution].blank? || %w[local remote].include?(params[:resolution])
+      raise Work::Invalid, "Unknown conflict resolution"
+    end
     link = issue.external_links.find_or_initialize_by(source: params[:source])
     raise Work::Invalid, "This issue is already linked." if link.persisted? && link.remote_id != remote
     raise Work::Stale, "Conflicts changed. Review again." if params[:resolution].present? && params[:review] != link.review_key
