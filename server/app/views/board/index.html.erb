@@ -1,0 +1,91 @@
+<header>
+  <div><small><%= @project&.code || "Workspace" %> / <%= @view.capitalize %></small>
+    <h1><%= @project&.name || {"board"=>"All projects","list"=>"Issues","mine"=>"My work","roadmap"=>"Release roadmap","activity"=>"Activity","manage"=>"Workspace settings"}[@view] %></h1>
+  </div>
+  <div class="actions">
+    <button type="button" data-open="commands" aria-label="Command menu">⌘ K</button>
+    <% if @me.editor? && @projects.any? %><button class="primary" data-open="new-issue">+ New issue</button><% end %>
+  </div>
+</header>
+<dialog id="commands" aria-label="Command menu">
+  <button data-close class="close">Close</button><h2>Quick actions</h2>
+  <p>Press Escape to close. Shortcuts pause while typing.</p>
+  <div class="commands">
+    <% if @me.editor? && @projects.any? %><button data-open="new-issue">C · Create an issue</button><% end %>
+    <a href="/?view=board">B · Board</a><a href="/?view=list">L · Issues</a><a href="/?view=roadmap">R · Roadmap</a>
+    <a href="/?view=mine">My work</a><a href="/?view=manage">Settings and exports</a>
+    <label><input type="checkbox" id="shortcuts"> Enable letter shortcuts and / to search</label>
+  </div>
+</dialog>
+<% if @me.editor? && @projects.any? %>
+<dialog id="new-issue" aria-labelledby="new-heading">
+  <button data-close class="close">Close</button><h2 id="new-heading">New issue</h2>
+  <%= render "form", issue: Issue.new(project: @project || @projects.first) %>
+</dialog>
+<% end %>
+<% if @issue %>
+<dialog id="detail" aria-labelledby="detail-heading" data-start>
+  <%= link_to "Close", root_path(@filters), class: "close", data: { exit: true } %>
+  <h2 id="detail-heading"><%= @issue.key %> · <%= @issue.title %></h2>
+  <% if @issue.legacy_key.present? %><p>Imported from <%= @issue.legacy_key %> · <%= @issue.legacy_assignee %></p><% end %>
+  <% if @me.editor? %><%= render "form", issue: @issue %>
+  <% else %>
+    <p class="prose"><%= @issue.description %></p>
+    <p><%= [@issue.status, @issue.priority, @issue.assignee&.name, @issue.release&.name, @issue.sprint&.name, @issue.milestone&.name].compact.join(" · ") %></p>
+  <% end %>
+  <% if @issue.parent %><p>Parent · <%= link_to @issue.parent.label, root_path(issue: @issue.parent_id) %></p><% end %>
+  <% @issue.blockers.each do |item| %><p>Blocked by <%= link_to item.label, root_path(issue: item.id) %> · <%= item.status %></p><% end %>
+  <h3>Discussion</h3>
+  <% @issue.comments.order(:created_at).each do |comment| %>
+    <article><b><%= comment.user&.name || "Imported" %></b> · <%= comment.created_at.to_fs(:short) %><p class="prose"><%= comment.body %></p></article>
+  <% end %>
+  <% if @me.editor? %>
+  <%= form_with url: "/issues/#{@issue.id}/comments" do |f| %>
+    <label>Comment <%= f.text_area :body, required: true, maxlength: 4000 %></label><%= f.submit "Add comment" %>
+  <% end %>
+  <% end %>
+  <% if @me.admin? %><%= render "sync", issue: @issue %><% end %>
+</dialog>
+<% end %>
+<% if @view == "manage" %><%= render "manage" %>
+<% elsif @view == "roadmap" %><%= render "roadmap" %>
+<% elsif @view == "activity" %>
+  <section class="panel">
+  <% @events.each do |event| %>
+    <article><small><%= event.created_at.to_fs(:short) %> · <%= event.user&.name || "Imported" %></small>
+      <%= link_to event.issue.label, root_path(issue: event.issue_id) %>
+      <p><%= event.topic %> · <%= event.payload["changed"]&.join(", ") || event.payload["text"] %></p>
+    </article>
+  <% end %>
+  <% if @events.empty? %>Changes to issues will appear here.<% end %>
+  </section>
+<% elsif @projects.empty? %>
+  <section class="panel"><h2>Start your first project</h2>
+    <% if @me.admin? %><%= link_to "Create a project or import Blueford Local", root_path(view: "manage") %>
+    <% else %>Ask your administrator to create a project.<% end %>
+  </section>
+<% else %>
+  <%= render "filters" %>
+  <p class="summary"><%= @total %> matching issues · <%= @issues.count(&:blocked?) %> blocked on this page
+    <% if @page > 1 %><%= link_to "Previous", root_path(@filters.merge(page: @page-1)) %><% end %>
+    <% if @total > @page*100 %><%= link_to "Next", root_path(@filters.merge(page: @page+1)) %><% end %>
+  </p>
+  <% if @view == "board" %>
+    <div class="board">
+    <% Issue::STATES.each_with_index do |state, index| %>
+      <% items = @issues.select { |issue| issue.status == state } %>
+      <section class="lane state-<%= index %>" data-lane="<%= state %>" aria-label="<%= state %>">
+        <h2><%= state %> <span><%= items.size %><%= " / #{@project.limits[state]}" if @project && @project.limits[state].to_i.positive? %></span></h2>
+        <% items.each do |issue| %><%= render "card", issue: issue %><% end %>
+        <% if @me.editor? %><button data-open="new-issue" data-state="<%= state %>" class="add">+ Add issue</button><% end %>
+      </section>
+    <% end %>
+    </div>
+  <% else %>
+    <section class="panel list">
+      <% @issues.each do |issue| %><%= render "card", issue: issue %><% end %>
+      <% if @issues.empty? %>No issues match this view.<% end %>
+    </section>
+  <% end %>
+<% end %>
+<footer>Blueford Server · <a href="https://www.linkedin.com/in/ankit-kalluraya/" rel="noreferrer">Company enquiries</a> · <a href="https://www.linkedin.com/in/ankit-kalluraya/" rel="noreferrer">Ask about donating</a></footer>

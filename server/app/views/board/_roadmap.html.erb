@@ -1,0 +1,32 @@
+<% if @me.editor? %>
+<details class="panel"><summary>+ Add release, sprint or milestone</summary>
+  <%= form_with url: plans_path, class: "fields" do |f| %>
+    <label>Plan type <%= f.select :kind, Plan::KINDS %></label>
+    <label>Plan name <%= f.text_field :name, required: true %></label>
+    <label>Scope <%= f.collection_select :project_id, @projects, :id, :name, include_blank: "Across projects" %></label>
+    <label>Capacity in points <%= f.number_field :capacity, min: 1 %></label>
+    <label>Start <%= f.date_field :starts_on %></label><label>Due <%= f.date_field :due_on %></label>
+    <label class="wide">Description <%= f.text_area :description %></label>
+    <%= f.submit "Add to roadmap", class: "primary" %>
+  <% end %>
+</details>
+<% end %>
+<% @plans.each do |plan| %>
+  <% leaves = plan.leaves.to_a; count = leaves.count { |i| i.status == "Done" }; points = leaves.sum(&:points) %>
+  <section class="panel">
+    <small><%= plan.kind %> · <%= plan.project&.name || "Across projects" %></small>
+    <h2><%= link_to plan.name, root_path(view: "list", plan_id: plan.id) %></h2>
+    <p><%= plan.description %></p>
+    <p><%= plan.starts_on || "Open start" %> → <%= plan.due_on || "No deadline" %>
+    <% if plan.due_on && plan.due_on < Date.current && count < leaves.size %><strong class="blocked">Overdue</strong><% end %></p>
+    <progress aria-label="Completion" value="<%= count %>" max="<%= [1,leaves.size].max %>"></progress>
+    <p><%= count %> of <%= leaves.size %> leaf issues complete · <%= points %><%= " / #{plan.capacity}" if plan.capacity %> points
+    <% if plan.capacity && points > plan.capacity %><strong class="blocked">Over capacity</strong><% end %></p>
+    <% plan.items.includes(:project, :blockers).each do |item| %>
+      <article><%= link_to item.label, root_path(issue: item.id, view: "roadmap") %> · <%= item.status %>
+        <% if item.blocked? %><span class="blocked">Blocked</span><% end %>
+      </article>
+    <% end %>
+  </section>
+<% end %>
+<% if @plans.empty? %><p>No plans yet. Releases can span multiple projects.</p><% end %>

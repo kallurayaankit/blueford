@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blueford · <%= @workspace&.name || "Sign in" %></title>
+<%= csrf_meta_tags %>
+<link rel="stylesheet" href="/blueford.css">
+<script defer src="/workspace.js"></script>
+</head>
+<body>
+<% if @me %>
+<a class="skip" href="#main">Skip to work</a>
+<aside>
+  <a class="brand" href="/"><i> B </i> Blueford</a>
+  <strong class="team"><%= @workspace.name %></strong>
+  <nav aria-label="Workspace">
+    <% {"board"=>"Board","list"=>"Issues","mine"=>"My work","roadmap"=>"Roadmap","activity"=>"Activity","manage"=>"Settings"}.each do |view, label| %>
+      <%= link_to label, root_path(view: view, project_id: (@project&.id unless view.in?(%w[mine roadmap manage]))), class: (@view == view ? "active" : "") %>
+    <% end %>
+  </nav>
+  <details open><summary>Projects</summary>
+    <%= link_to "All projects", root_path %>
+    <% @projects.each do |p| %>
+      <%= link_to p.name, root_path(project_id: p.id), class: (@project == p ? "active" : "") %>
+    <% end %>
+  </details>
+  <% if @me.saved_views.any? %>
+  <details open><summary>Saved views</summary>
+    <% @me.saved_views.each do |name, filters| %><%= link_to name, root_path(filters) %><% end %>
+  </details>
+  <% end %>
+  <div class="profile"><strong><%= @me.name %></strong> · <%= @me.role %>
+    <%= button_to "Sign out", logout_path, method: :delete %>
+  </div>
+</aside>
+<% end %>
+<main id="main" class="<%= 'welcome' unless @me %>">
+  <% flash.each do |key, message| %><p role="alert" class="flash <%= key %>"><%= message %></p><% end %>
+  <%= yield %>
+</main></body></html>

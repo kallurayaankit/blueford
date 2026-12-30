@@ -1,0 +1,14 @@
+<% Extensions.all.each do |name, config| %>
+  <% next if config["disabled"] || config["kind"] == "webhook" || config["project_id"] != issue.project_id %>
+  <% link = issue.external_links.find_by(source: name) %>
+  <h3>Sync · <%= name %></h3>
+  <%= form_with url: "/issues/#{issue.id}/sync" do |f| %>
+    <%= f.hidden_field :source, value: name %>
+    <label>External numeric issue ID <%= f.text_field :remote_id, value: link&.remote_id, readonly: !!link, required: true %></label>
+    <% if link&.conflicts.present? %>
+      <% link.conflicts.each do |field, values| %><p><%= field %> · Local “<%= values["local"] %>” · Remote “<%= values["remote"] %>”</p><% end %>
+      <label>Resolve conflicts <%= f.select :resolution, [["Review again",""],["Use local values","local"],["Use remote values","remote"]] %></label>
+    <% end %>
+    <%= f.submit "Queue sync" %>
+  <% end %>
+<% end %>

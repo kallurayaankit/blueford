@@ -1,0 +1,101 @@
+:root{--ink:#17273d;--muted:#526378;--stroke:#d6dfe9;--accent:#1255ae;--teal:#087869;color:var(--ink);background:#f5f8fb;font:15px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration:underline}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #b8c6d5;border-radius:7px;padding:8px 11px;background:white;min-width:0;max-width:100%}
+button,summary,select,input[type=submit]{cursor:pointer}
+button,input[type=submit]{font-weight:600}
+button:hover,input[type=submit]:hover{background:#eaf2fa}
+button.primary,input.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.primary:hover{filter:brightness(.9)}
+:focus-visible{outline:3px solid #2495ee;outline-offset:3px}
+.skip{position:fixed;left:-100vw}
+.skip:focus{left:10px;top:10px;background:white;z-index:2;padding:8px}
+aside{position:fixed;inset:0 auto 0 0;width:214px;padding:25px 15px;background:#122540;color:#d8e4f4;overflow-y:auto;display:flex;flex-direction:column;gap:21px}
+aside a,.brand{display:flex;align-items:center;color:inherit;text-decoration:none;gap:10px;padding:8px 12px;overflow-wrap:anywhere;border-radius:7px}
+aside a.active,aside a:hover{background:#294566;color:white;text-decoration:none}
+aside summary,small,.summary{font-size:13px;color:var(--muted);font-weight:550}
+aside summary{color:#9fb3d0;text-transform:uppercase;letter-spacing:.1em;font-size:11px;padding:6px 12px}
+.team,.profile{margin:0 10px;overflow-wrap:anywhere}
+.profile{margin-top:auto;font-size:13px}
+.profile button{color:#dae9ff;font-size:13px;border:0;background:transparent;padding-left:0}
+.brand{font-weight:780;font-size:22px;letter-spacing:-.7px;padding:0 8px}
+.brand i{display:grid;place-items:center;font-style:normal;font-size:19px;border-radius:9px;width:32px;height:32px;color:#0c3148;background:#66ecd4}
+main{margin-left:214px;padding:30px clamp(16px,3vw,60px);max-width:1980px}
+.welcome{margin:0;min-height:100vh;display:grid;place-content:center}
+.login{width:min(410px,90vw)}
+.login .brand{margin-bottom:25px;padding:0}
+.login label,.login input{display:block;width:100%;margin:9px 0}
+header,.actions,.filters,.inline,.toolbar,.meta,.lane h2{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.toolbar,.meta,.lane h2{justify-content:space-between}
+header{margin-bottom:20px}
+h1{font-size:clamp(24px,2.3vw,34px);letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.4px}
+h3{margin-top:20px}
+p{margin:7px 0;color:var(--muted)}
+p,small,h1,h2,article,summary{overflow-wrap:anywhere}
+.toolbar{padding-block:12px;border-block:1px solid var(--stroke);font-size:14px}
+.filters{flex:1}
+.filters select{max-width:160px}
+.filters input[type=search]{flex:1;min-width:150px}
+.summary{margin:16px 0}
+.inline,details form{margin:10px 0}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.lane{background:#e9eef5;border-radius:12px;min-width:0;padding:10px}
+.lane h2{padding:6px 3px 14px;font-size:15px;justify-content:flex-start;letter-spacing:0}
+.lane h2:before{content:"";border-radius:50%;width:10px;height:10px;background:var(--dot,#75839a)}
+.state-1{--dot:#2177d6}.state-2{--dot:#cb770a}.state-3{--dot:#149476}
+.lane h2 span{font-size:12px;color:var(--muted);margin-left:auto}
+.lane.over{outline:2px dashed var(--accent)}
+.card,.panel,dialog{background:white;padding:20px;border:1px solid var(--stroke);border-radius:12px;box-shadow:0 2px 4px #24385c09;margin:0 0 14px}
+.card{padding:14px;border-radius:9px;font-size:13px}
+.card[draggable=true]{cursor:grab}
+.title{display:block;font-weight:670;font-size:15px;color:var(--ink);line-height:1.4;margin:8px 0 14px;text-decoration:none}
+.meta{color:var(--muted);font-size:12px}
+.meta b,.blocked{color:#465f84;padding:2px 6px;background:#edf3fb;border-radius:4px}
+.meta .High{color:#89460a;background:#fff1cf}
+.meta .Urgent,.blocked{color:#922b3e;background:#ffe8ee}
+.card select{margin-top:12px;width:100%;font-size:13px;padding:6px}
+.add{background:transparent;border:0;width:100%;color:#425774}
+.list .card{display:grid;grid-template-columns:1fr 3fr 2fr 1fr;align-items:center;gap:10px;box-shadow:none;border:0;border-bottom:1px solid var(--stroke);margin:0;border-radius:0}
+.list .card>*{margin:0}
+.panel article,dialog article{padding:10px 0;border-bottom:1px solid var(--stroke)}
+.panel details{padding-top:15px}
+summary{font-weight:650;color:var(--accent)}
+progress{accent-color:var(--teal);width:100%}
+.flash{padding:10px 14px;background:#def9ee;color:#08654a;border-radius:8px}
+.alert{background:#ffebeb;color:#89243e}
+dialog{margin:auto;width:min(550px,96vw);max-height:94dvh;color:var(--ink)}
+dialog::backdrop{background:#10244173}
+#detail{margin:0 0 0 auto;width:min(570px,100vw);height:100dvh;max-height:100dvh;border-radius:0;padding:26px}
+.close{float:right;margin-left:10px;color:var(--accent);border:0;padding:2px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+label{font-size:13px;font-weight:600}
+label :is(input:not([type=checkbox]),textarea,select){font-size:15px;font-weight:400;width:100%;margin-top:4px}
+.wide{grid-column:1/-1}
+.commands{display:grid;gap:16px}
+.prose{white-space:pre-wrap}
+footer{margin:26px 0;color:var(--muted);font-size:12px}
+@media(max-width:1170px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ aside{position:static;width:100%;display:block;padding:12px}
+ aside nav{display:flex;overflow:auto;font-size:14px;margin:10px 0}
+ aside nav a{white-space:nowrap}
+ aside details{display:inline-block;vertical-align:top;max-width:100%}
+ aside details a{display:inline-block;font-size:13px}
+ .profile{margin:0;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+ .team{display:none}
+ main{margin:0;padding:15px}
+ .list .card{grid-template-columns:1fr 2fr}
+}
+@media(max-width:600px){
+ .board,.list .card{grid-template-columns:minmax(0,1fr)}
+ .filters>*{flex:1 1 42%}
+ .filters select{max-width:100%;width:40%}
+ .filters input[type=search]{flex-basis:100%}
+ input,textarea,select{font-size:16px}
+ .panel,#detail,dialog{padding:15px}
+ .actions{font-size:14px}
+ .card select{height:40px}
+}
