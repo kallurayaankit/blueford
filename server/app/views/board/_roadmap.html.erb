@@ -17,6 +17,20 @@
     <small><%= plan.kind %> · <%= plan.project&.name || "Across projects" %></small>
     <h2><%= link_to plan.name, root_path(view: "list", plan_id: plan.id) %></h2>
     <p><%= plan.description %></p>
+    <% if @me.editor? %>
+      <details><summary>Edit <%= plan.name %></summary>
+        <%= form_with url: plans_path, class: "fields" do |f| %>
+          <%= f.hidden_field :id, value: plan.id %>
+          <%= f.hidden_field :revision, value: plan.updated_at.iso8601(6) %>
+          <label>Name <%= f.text_field :name, value: plan.name, required: true %></label>
+          <label>Capacity <%= f.number_field :capacity, value: plan.capacity, min: 1 %></label>
+          <label>Starts on <%= f.date_field :starts_on, value: plan.starts_on %></label>
+          <label>Due on <%= f.date_field :due_on, value: plan.due_on %></label>
+          <label class="wide">Details <%= f.text_area :description, value: plan.description %></label>
+          <%= f.submit "Save plan" %>
+        <% end %>
+      </details>
+    <% end %>
     <p><%= plan.starts_on || "Open start" %> → <%= plan.due_on || "No deadline" %>
     <% if plan.due_on && plan.due_on < Date.current && count < leaves.size %><strong class="blocked">Overdue</strong><% end %></p>
     <progress aria-label="Completion" value="<%= count %>" max="<%= [1,leaves.size].max %>"></progress>

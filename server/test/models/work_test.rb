@@ -23,6 +23,21 @@ class WorkTest < ActiveSupport::TestCase
     assert_raises(Work::Invalid) { task("invalid") }
   end
 
+  test "same title in two projects moves independently under a shared release" do
+    other = @space.projects.create!(name: "Website", code: "WEB")
+    release = @space.plans.create!(name: "Launch", kind: "release")
+    first = task("Final review", release_id: release.id)
+    second = @work.write(project_id: other.id, fields: { title: first.title, release_id: release.id }, blockers: [first.id])
+    assert second.blocked?
+    @work.write(project_id: @project.id, id: first.id, version: 0, fields: { status: "Done" })
+    assert_equal "Backlog", second.reload.status
+    refute second.blocked?
+    assert_equal 1, release.leaves.where(status: "Done").count
+    assert_raises(ActiveRecord::RecordNotFound) do
+      @work.write(project_id: @project.id, id: second.id, version: 0, fields: {status: "Done"})
+    end
+  end
+
   test "limits and cross-project planning" do
     release = @space.plans.create!(name: "Release", kind: "release")
     root = task("parent", release_id: release.id)

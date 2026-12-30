@@ -61,8 +61,17 @@ class BoardController < ApplicationController
   end
 
   def plan
-    record = @workspace.plans.new(params.permit(:kind, :name, :starts_on, :due_on, :project_id, :capacity, :description))
-    record.save!
+    record = if params[:id].present?
+      @workspace.plans.find(params[:id])
+    else
+      @workspace.plans.new(params.permit(:kind, :project_id))
+    end
+    record.with_lock do
+      if record.persisted? && record.updated_at.iso8601(6) != params[:revision]
+        raise Work::Stale, "This plan changed. Reload before saving."
+      end
+      record.update!(params.permit(:name, :starts_on, :due_on, :capacity, :description))
+    end
     redirect_to root_path(view: "roadmap"), status: :see_other
   end
 

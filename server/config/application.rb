@@ -12,7 +12,12 @@ module Blueford
     config.load_defaults 8.1
     config.eager_load = !Rails.env.development?
     config.enable_reloading = Rails.env.development?
-    config.secret_key_base = Rails.env.production? ? ENV.fetch("SECRET_KEY_BASE") : "local-only-" * 10
+    config.secret_key_base = ENV.fetch("SECRET_KEY_BASE") if Rails.env.production?
+    if Rails.env.test?
+      require "uri"
+      abort "Tests require a dedicated *_test database" unless URI.parse(ENV.fetch("DATABASE_URL")).path.end_with?("_test")
+      ENV["BLUEFORD_EXTENSIONS"] = "{}"
+    end
     config.session_store :cookie_store, key: "_blueford_server", same_site: :lax, httponly: true, expire_after: 43_200
     config.force_ssl = Rails.env.production? && ENV["BLUEFORD_TLS"] == "1"
     config.public_file_server.enabled = true

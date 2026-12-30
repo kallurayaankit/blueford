@@ -7,7 +7,7 @@
   <%= f.submit "Create project", class: "primary" %>
 <% end %>
 <% @projects.each do |p| %>
-<details><summary><%= p.name %> · Work limits</summary>
+<details><summary><%= p.name %> · Project ID <%= p.id %> · Work limits</summary>
   <p>Set zero for unlimited work in a column.</p>
   <%= form_with url: projects_path, class: "fields" do |f| %>
     <%= f.hidden_field :id, value: p.id %>
@@ -23,7 +23,7 @@
   <h2>Workspace access</h2>
   <p>Members can see all projects in this workspace. Editors can change issues and plans. Admins manage projects, access and imports.</p>
   <% @workspace.users.order(:name).each do |person| %>
-    <article><%= person.name %> · <%= person.email %>
+    <article><%= person.name %> · <%= person.email %> · Member ID <%= person.id %>
     <% if person != @me %>
       <%= form_with url: members_path, class: "inline" do |f| %>
         <%= f.hidden_field :id, value: person.id %>
@@ -46,6 +46,13 @@
 <%= form_with url: import_path, multipart: true, class: "inline" do |f| %>
   <%= f.file_field :file, required: true, accept: ".json", "aria-label": "Workspace JSON" %><%= f.submit "Import workspace" %>
 <% end %>
+</section>
+<% end %>
+<% if @me.saved_views.any? %>
+<section class="panel"><h2>My saved views</h2>
+  <% @me.saved_views.each_key do |name| %>
+    <%= button_to "Remove #{name}", views_path, params: { name: name, remove: 1 } %>
+  <% end %>
 </section>
 <% end %>
 <section class="panel"><h2>Reporting exports</h2>

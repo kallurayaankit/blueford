@@ -1,9 +1,11 @@
 abort "Test only" unless Rails.env.test?
-space = Workspace.find_or_create_by!(name: "Browser demo")
-%w[admin viewer].each do |role|
-  space.users.find_or_create_by!(email: "#{role}@example.test") do |user|
+run = ENV.fetch("BLUEFORD_RUN")
+space = Workspace.create!(name: "Browser demo #{run}")
+%w[admin viewer importer].each do |role|
+  workspace = role == "importer" ? Workspace.create!(name: "Imports #{run}") : space
+  workspace.users.find_or_create_by!(email: "#{role}-#{run}@example.test") do |user|
     user.name = role.capitalize
-    user.role = role
+    user.role = role == "viewer" ? "viewer" : "admin"
     user.password = "synthetic-test-pass"
   end
 end
