@@ -16,6 +16,9 @@ module Blueford
     config.session_store :cookie_store, key: "_blueford_server", same_site: :lax, httponly: true, expire_after: 43_200
     config.force_ssl = Rails.env.production? && ENV["BLUEFORD_TLS"] == "1"
     config.public_file_server.enabled = true
+    config.ssl_options = { redirect: { exclude: ->(req) { %w[/up /ready].include?(req.path) } } }
+    config.hosts << ENV.fetch("BLUEFORD_HOST") if Rails.env.production? && ENV["BLUEFORD_HOST"].present?
+    config.hosts << "127.0.0.1" if Rails.env.production? && ENV["BLUEFORD_HOST"].present?
     config.action_controller.allow_forgery_protection = true
     config.active_record.schema_format = :ruby
     config.active_record.dump_schema_after_migration = false

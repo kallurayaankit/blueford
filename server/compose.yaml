@@ -1,0 +1,41 @@
+name: blueford
+x-app: &app
+  build: .
+  image: blueford-server:${BLUEFORD_TAG:-dev}
+  env_file: .env
+  environment:
+    DATABASE_URL: postgres://blueford:${POSTGRES_PASSWORD:?Generate a hex database password}@db:5432/blueford
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Generate a secret key}
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: blueford
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: blueford
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "blueford"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *app
+    ports: ["127.0.0.1:3322:3000"]
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit(Net::HTTP.get_response(URI('http://127.0.0.1:3000/ready')).code == '200' ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  worker:
+    <<: *app
+    command: ["bundle", "exec", "ruby", "bin/rails", "blueford:worker"]
+    stop_grace_period: 90s
+    restart: unless-stopped
+volumes:
+  pgdata: {}

@@ -44,3 +44,23 @@ jobs:
       - if: failure()
         working-directory: .
         run: head -100 test-results/*/error-context.md || true
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise documented clean install with synthetic data
+        run: |
+          sh bin/setup-env
+          docker compose build web
+          docker compose run --rm -T web bundle exec ruby bin/rails db:migrate blueford:preflight
+          export ADMIN_PASSWORD="$(openssl rand -hex 18)"
+          docker compose run --rm -T -e ADMIN_PASSWORD -e ADMIN_EMAIL=owner@example.test -e WORKSPACE_NAME=Demo web bundle exec ruby bin/rails blueford:bootstrap
+          docker compose up -d --wait --wait-timeout 90
+          curl --fail -s http://127.0.0.1:3322/login | grep "Welcome back"
+          docker compose exec -T web bundle exec ruby bin/rails blueford:queues
+      - if: failure()
+        run: docker compose logs --tail=45 web worker

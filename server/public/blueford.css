@@ -36,7 +36,7 @@ h3{margin-top:20px}
 p{margin:7px 0;color:var(--muted)}
 p,small,h1,h2,article,summary{overflow-wrap:anywhere}
 .toolbar{padding-block:12px;border-block:1px solid var(--stroke);font-size:14px}
-.filters{flex:1}
+.filters{flex:1;min-width:0}
 .filters select{max-width:160px}
 .filters input[type=search]{flex:1;min-width:150px}
 .summary{margin:16px 0}
@@ -91,8 +91,10 @@ footer{margin:26px 0;color:var(--muted);font-size:12px}
 }
 @media(max-width:600px){
  .board,.list .card{grid-template-columns:minmax(0,1fr)}
- .filters>*{flex:1 1 42%}
- .filters select{max-width:100%;width:40%}
+ .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:100%}
+ .filters input[type=search]{grid-column:1/-1}
+ .toolbar details{width:100%}
+ .filters select{max-width:100%;width:100%}
  .filters input[type=search]{flex-basis:100%}
  input,textarea,select{font-size:16px}
  .panel,#detail,dialog{padding:15px}

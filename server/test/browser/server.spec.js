@@ -40,5 +40,16 @@ test('from sign in to shared board, roadmap and read-only access', async ({ page
   await page.setViewportSize({width:390,height:844});
   await expect(page.locator('.card .title')).toHaveText('Review the design');
   await expect(button('+ New issue')).toHaveCount(0);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const size = await page.evaluate(()=>({
+    fits: document.documentElement.scrollWidth <= innerWidth,
+    offenders: Array.from(document.querySelectorAll('body *')).filter(el=>el.getBoundingClientRect().right > innerWidth && !el.closest('nav')).map(el=>el.outerHTML.slice(0,50))
+  }));
+  expect(size.fits, JSON.stringify(size)).toBe(true);
+  const result = await page.evaluate(async () => {
+    const headers = { 'X-CSRF-Token':document.querySelector('meta[name=csrf-token]').content, Accept:'application/json' };
+    return (await fetch('/projects', {method:'POST', headers})).status;
+  });
+  expect(result).toBe(403);
+  const report = await page.request.get('/api/v1/issues');
+  expect((await report.json()).records.map(r=>r.title)).toEqual(['Review the design']);
 });
