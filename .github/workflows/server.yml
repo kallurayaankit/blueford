@@ -27,7 +27,7 @@ jobs:
           ruby-version: '4.0'
           working-directory: server
           bundler-cache: true
-      - run: cat Gemfile.lock
       - run: bundle exec ruby -rrails -rpg -e 'puts Rails.version, PG.library_version'
       - run: bundle exec ruby bin/rails db:migrate
       - run: bundle exec ruby bin/rails zeitwerk:check blueford:preflight
+      - run: bundle exec ruby bin/rails test

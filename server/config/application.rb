@@ -13,7 +13,7 @@ module Blueford
     config.eager_load = !Rails.env.development?
     config.enable_reloading = Rails.env.development?
     config.secret_key_base = Rails.env.production? ? ENV.fetch("SECRET_KEY_BASE") : "local-only-" * 10
-    config.session_store :cookie_store, key: "_blueford_server", same_site: :lax, httponly: true, expire_after: 12.hours
+    config.session_store :cookie_store, key: "_blueford_server", same_site: :lax, httponly: true, expire_after: 43_200
     config.force_ssl = Rails.env.production? && ENV["BLUEFORD_TLS"] == "1"
     config.public_file_server.enabled = true
     config.action_controller.allow_forgery_protection = true
