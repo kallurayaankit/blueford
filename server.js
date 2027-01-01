@@ -2,6 +2,10 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 const assets = new Map([
   ['/landscape.svg', ['landscape.svg', 'image/svg+xml']],
+  ['/classic.html', ['classic.html', 'text/html']],
+  ['/classic.css', ['classic.css', 'text/css']],
+  ['/chevron.svg', ['chevron.svg', 'image/svg+xml']],
+  ...[400, 600, 800].map(w => [`/fonts/aileron-${w}.woff2`, [`fonts/aileron-${w}.woff2`, 'font/woff2']]),
   ['/', ['index.html', 'text/html']],
   ['/index.html', ['index.html', 'text/html']],
   ['/app.js', ['app.js', 'text/javascript']],

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { seed, validate, createIssue, updateIssue, addComment, createProject, createMilestone, filterIssues, load, save, STORAGE_KEY } from '../model.js';
+import { seed, validate, importWorkspace, createIssue, updateIssue, addComment, createProject, createMilestone, filterIssues, load, save, STORAGE_KEY } from '../model.js';
 const input = { projectId: 'atlas', title: 'A real next step', description: 'Details', status: 'Backlog', priority: 'High', type: 'Bug', assignee: 'Jamie Chen', milestoneId: 'm1' };
 const storage = () => { const map = new Map(); return { getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) }; };
 test('synthetic workspace validates and has isolated projects', () => {
@@ -57,4 +57,17 @@ test('stale tabs cannot overwrite newer revisions', () => {
 test('storage quota failure is surfaced without changing source state', () => {
   const data = seed(); const store = { getItem: () => null, setItem: () => { throw new Error('Quota exceeded'); } };
   assert.throws(() => save(store, data, 0), /Quota/); assert.equal(data.revision, 0);
+});
+
+test('copying a backup preserves links, comments and original IDs', () => {
+  const original = seed();
+  original.issues[0].comments.push({ id: 'c', text: 'Ready', at: original.issues[0].updatedAt });
+  const workspace = structuredClone(original);
+  importWorkspace(workspace, JSON.stringify(original));
+  validate(workspace);
+  assert.deepEqual(workspace.issues.slice(0,10), original.issues);
+  assert.equal(workspace.issues[10].projectId, workspace.projects[3].id);
+  assert.equal(workspace.issues[10].milestoneId, workspace.milestones[2].id);
+  assert.equal(workspace.issues[10].comments[0].text, 'Ready');
+  assert.equal(workspace.projects[3].key, 'ATL2');
 });

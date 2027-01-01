@@ -23,15 +23,14 @@ test('create, move, edit, comment, filter, and reload from the user entry point'
   await expect(dialog.getByText('Ready for review <script>alert(1)</script>', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
   await page.getByLabel('Search issues').fill('verified release');
-  await page.locator('.filters summary').click();
   await page.getByLabel('Filter by priority').selectOption('Urgent');
   await page.getByLabel('Filter by type').selectOption('Feature');
   await page.getByLabel('Filter by assignee').selectOption('Jamie Chen');
   await expect(page.locator('.issue-card')).toHaveCount(1);
   await page.getByLabel('Filter by status').selectOption('Done');
   await expect(page.locator('.issue-card')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Clear', exact: true }).click();
-  await page.locator('.tabs').getByRole('button', { name: 'List' }).click();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.locator('.tabs').getByRole('button', { name: 'Issues' }).click();
   await expect(page.getByRole('table')).toContainText('Regression: verified release');
   await page.reload();
   await page.getByRole('button').filter({ has: page.getByRole('heading', { name: 'Regression: verified release' }) }).click();
@@ -39,7 +38,7 @@ test('create, move, edit, comment, filter, and reload from the user entry point'
   expect(errors).toEqual([]);
 });
 test('new project, milestone, and issue stay scoped and appear on roadmap', async ({ page }) => {
-  await page.goto('/'); await page.locator('.projects summary').click();
+  await page.goto('/');
   await page.getByRole('button', { name: 'Create project', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Project name').fill('Launch lab'); await dialog.getByLabel('Project key').fill('LAB');
@@ -55,7 +54,6 @@ test('new project, milestone, and issue stay scoped and appear on roadmap', asyn
   await dialog.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Done');
   await dialog.getByRole('button', { name: 'Create issue', exact: true }).click();
   await expect(page.locator('.milestone')).toContainText('1 of 1 issues complete');
-  await page.locator('.projects summary').click();
   await page.getByRole('button', { name: 'Atlas website', exact: true }).click();
   await expect(page.getByText('Lab-only task')).toHaveCount(0);
 });
@@ -92,7 +90,6 @@ test('identical issue names in two projects cannot cross-update status', async (
   await page.goto('/');
   const title = 'Shared synthetic issue name';
   for (const project of ['Atlas website', 'Orbit mobile']) {
-    await page.locator('.projects summary').click();
     await page.getByRole('button', { name: project, exact: true }).click();
     await page.getByRole('button', { name: 'New issue', exact: true }).click();
     await page.getByRole('dialog').getByLabel('Title', { exact: true }).fill(title);
@@ -100,12 +97,10 @@ test('identical issue names in two projects cannot cross-update status', async (
     await expect(page.getByRole('heading', { name: title, exact: true })).toHaveCount(1);
   }
   await page.getByLabel('Status for ORB-12', { exact: true }).selectOption('Done');
-  await page.locator('.projects summary').click();
   await page.getByRole('button', { name: 'Atlas website', exact: true }).click();
   await expect(page.getByLabel('Status for ATL-11', { exact: true })).toHaveValue('Backlog');
   await page.reload();
   await expect(page.getByLabel('Status for ATL-11', { exact: true })).toHaveValue('Backlog');
-  await page.locator('.projects summary').click();
   await page.getByRole('button', { name: 'Orbit mobile', exact: true }).click();
   await expect(page.getByLabel('Status for ORB-12', { exact: true })).toHaveValue('Done');
 });
@@ -155,6 +150,7 @@ test('companies can evaluate a local project and contact the maintainer privatel
   await expect(footer).toContainText('please consider a donation');
   await expect(donation).toBeVisible();
   await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole('button',{name:'Projects',exact:true}).click();
   await companies.click();
   for (const link of [contact, donation]) {
     await expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/ankit-kalluraya/');
@@ -166,4 +162,76 @@ test('companies can evaluate a local project and contact the maintainer privatel
   await expect(companies).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(outbound).toEqual([]);
+});
+
+test('live metrics follow filters, project scope, and completed issues', async ({page}) => {
+  await page.setViewportSize({width:1417,height:1034});
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const totals = page.locator('.stat strong');
+  await expect(totals).toHaveText(['10','10%','2']);
+  await expect(page.locator('.lane-heading span')).toHaveText(['4','3','2','1']);
+  const boxes = await page.locator('.stat').evaluateAll(nodes=>nodes.map(el=>{
+    const rect=el.getBoundingClientRect();
+    return [rect.height,rect.bottom];
+  }));
+  expect(boxes).toEqual([[148,374],[176,374],[204,374]]);
+  expect((await page.locator('.board').boundingBox()).y).toBe(524);
+  await page.getByLabel('Filter by priority').selectOption('High');
+  await expect(totals).toHaveText(['3','10%','2']);
+  await page.getByRole('button',{name:'Reset'}).click();
+  await page.getByLabel('Status for ATL-2',{exact:true}).selectOption('Done');
+  await expect(totals).toHaveText(['10','20%','2']);
+  await page.getByRole('button',{name:'Orbit mobile'}).click();
+  await expect(totals).toHaveText(['1','0%','0']);
+  await page.getByRole('button',{name:'Milestones on roadmap',exact:false}).click();
+  await expect(page.getByText('A fresh roadmap')).toBeVisible();
+});
+test('classic and current boards share the existing browser data',async ({page})=>{
+  await page.goto('/');
+  await page.keyboard.press('c');
+  const dialog=page.getByRole('dialog');
+  await dialog.getByLabel('Title',{exact:true}).fill('Keep across layouts');
+  await dialog.getByRole('button',{name:'Create issue'}).click();
+  await page.getByRole('link',{name:'Classic view'}).click();
+  await expect(page.getByText('Keep across layouts')).toBeVisible();
+  await page.getByLabel('Status for ATL-11',{exact:true}).selectOption('Done');
+  await page.getByRole('link',{name:'Blueford home'}).click();
+  await expect(page.getByLabel('Status for ATL-11',{exact:true})).toHaveValue('Done');
+});
+test('phone users can filter, switch projects, and navigate with the keyboard',async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.getByRole('button',{name:'Filters'}).click();
+  await page.getByLabel('Filter by status').selectOption('In review');
+  await expect(page.locator('.card')).toHaveCount(2);
+  await page.getByRole('button',{name:'Reset'}).click();
+  await page.getByRole('button',{name:'Projects',exact:true}).click();
+  await page.getByRole('button',{name:'Design system'}).click();
+  await expect(page.locator('.card')).toHaveCount(1);
+  await page.keyboard.press('Control+k');
+  await page.getByRole('button',{name:'L · Issues'}).click();
+  await expect(page.getByRole('table')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('exports and imports copies without replacing active records',async ({page})=>{
+  await page.goto('/');
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export workspace'}).click();
+  const file=await (await pending).path();
+  const before=await page.evaluate(()=>localStorage.getItem('blueford.workspace.v1'));
+  await page.getByRole('button',{name:'Import workspace'}).click();
+  const field=page.getByLabel('Workspace JSON');
+  await field.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.getByText('Import as copies').click();
+  await expect(page.getByRole('alert')).toContainText('format');
+  expect(await page.evaluate(()=>localStorage.getItem('blueford.workspace.v1'))).toEqual(before);
+  await field.setInputFiles(file);
+  await page.getByText('Import as copies').click();
+  await expect(page.getByRole('status')).toContainText('Imported');
+  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('blueford.workspace.v1')));
+  expect(after.issues.slice(0,10)).toEqual(JSON.parse(before).issues);
+  expect(after.issues).toHaveLength(20);
+  expect(after.projects).toHaveLength(6);
+  expect(after.issues[10].milestoneId).toBe(after.milestones[2].id);
 });

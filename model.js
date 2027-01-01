@@ -115,3 +115,34 @@ export function save(storage, data, expectedRevision) {
   storage.setItem(STORAGE_KEY, JSON.stringify(next));
   return next;
 }
+
+// Imports append distinct records. Never use an imported ID to update a local issue.
+export function importWorkspace(data, raw) {
+  const incoming = validate(JSON.parse(raw));
+  const projects = new Map(), milestones = new Map();
+  for (const p of incoming.projects) {
+    const key = p.key.trim().toUpperCase();
+    if (!/^[A-Z][A-Z0-9]{1,5}$/.test(key)) throw new Error('Invalid project key.');
+    let next = key;
+    for (let i = 2; data.projects.some(saved => saved.key === next); i++) {
+      if (i > 99999) throw new Error('Too many duplicate project keys.');
+      next = key.slice(0, 6 - String(i).length) + i;
+    }
+    const project = createProject(data, { name: p.name, key: next, description: p.description });
+    projects.set(p.id, project.id);
+  }
+  for (const m of incoming.milestones) {
+    const milestone = createMilestone(data, { name: m.name, description: m.description,
+      due: m.due, projectId: projects.get(m.projectId) });
+    milestones.set(m.id, milestone.id);
+  }
+  let number = data.issues.reduce((max, issue) => Math.max(max, issue.number), 0);
+  for (const issue of incoming.issues) {
+    const fields = issueFields(data, { ...issue, projectId: projects.get(issue.projectId),
+      milestoneId: milestones.get(issue.milestoneId) || '' });
+    data.issues.push({ ...fields, id: id(), number: ++number, createdAt: issue.createdAt,
+      updatedAt: issue.updatedAt, comments: issue.comments.map(({at,text}) => ({id:id(),at,text})),
+      activity: issue.activity.map(({at,text}) => ({id:id(),at,text})) });
+  }
+  return projects.values().next().value;
+}
