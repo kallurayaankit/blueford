@@ -1,0 +1,15 @@
+*
+!app/
+!bin/
+!config/
+!config.ru
+!db/
+!Gemfile
+!Gemfile.lock
+!lib/
+!public/
+!Rakefile
+config/master.key
+config/credentials/
+config/credentials.yml.enc
+db/schema.rb

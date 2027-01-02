@@ -1,0 +1,10 @@
+<section class="panel login">
+  <div class="brand"><i>B</i> Blueford</div>
+  <h1>Welcome back</h1>
+  <p>Sign in to your workspace.</p>
+  <%= form_with url: login_path do |f| %>
+    <label>Email <%= f.email_field :email, required: true, autocomplete: "username", autofocus: true %></label>
+    <label>Password <%= f.password_field :password, required: true, autocomplete: "current-password" %></label>
+    <%= f.submit "Sign in", class: "primary" %>
+  <% end %>
+</section>

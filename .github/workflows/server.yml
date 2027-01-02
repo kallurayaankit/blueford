@@ -1,0 +1,72 @@
+name: Blueford Server
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: blueford_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/blueford_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          working-directory: server
+          bundler-cache: true
+      - run: bundle exec ruby -rrails -rpg -e 'puts Rails.version, PG.library_version'
+      - run: bundle exec ruby bin/rails db:migrate
+      - run: bundle exec ruby bin/rails zeitwerk:check blueford:preflight
+      - run: bundle exec ruby bin/rails test
+      - if: always()
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: always()
+        working-directory: .
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test -c server/playwright.config.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blueford-server-preview
+          path: test-results/preview/*.png
+          retention-days: 7
+          if-no-files-found: error
+      - if: failure()
+        working-directory: .
+        run: head -100 test-results/*/error-context.md || true
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exercise documented clean install with synthetic data
+        run: |
+          sh bin/setup-env
+          docker compose build web
+          docker compose run --rm -T web bundle exec ruby bin/rails db:migrate blueford:preflight
+          export ADMIN_PASSWORD="$(openssl rand -hex 18)"
+          docker compose run --rm -T -e ADMIN_PASSWORD -e ADMIN_EMAIL=owner@example.test -e WORKSPACE_NAME=Demo web bundle exec ruby bin/rails blueford:bootstrap
+          docker compose up -d --wait --wait-timeout 90
+          curl --fail -s http://127.0.0.1:3322/login | grep "Welcome back"
+          docker compose exec -T web bundle exec ruby bin/rails blueford:queues
+      - if: failure()
+        run: docker compose logs --tail=45 web worker

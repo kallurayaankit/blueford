@@ -1,0 +1,26 @@
+<%= form_with url: (issue.persisted? ? "/issues/#{issue.id}" : "/issues"), method: (issue.persisted? ? :patch : :post), class: "fields" do |f| %>
+  <%= f.hidden_field :lock_version, value: issue.lock_version %>
+  <label class="wide">Title <%= f.text_field :title, value: issue.title, required: true, maxlength: 200, autofocus: issue.new_record? %></label>
+  <label class="wide">Description <%= f.text_area :description, value: issue.description, rows: 3, maxlength: 10000 %></label>
+  <% if issue.persisted? %><%= f.hidden_field :project_id, value: issue.project_id %>
+  <% else %><label>Project <%= f.collection_select :project_id, @projects, :id, :name, selected: issue.project_id %></label><% end %>
+  <label>Status <%= f.select :status, options_for_select(Issue::STATES, issue.status) %></label>
+  <label>Priority <%= f.select :priority, options_for_select(Issue::PRIORITIES, issue.priority) %></label>
+  <label>Type <%= f.select :kind, options_for_select(Issue::KINDS, issue.kind) %></label>
+  <label>Assignee <%= f.collection_select :assignee_id, @members, :id, :name, selected: issue.assignee_id, include_blank: "Unassigned" %></label>
+  <label>Points <%= f.number_field :points, value: issue.points, min: 0, max: 10000 %></label>
+  <% Plan::KINDS.each do |kind| %>
+    <label><%= kind.capitalize %>
+      <select name="<%= kind %>_id" aria-label="<%= kind.capitalize %>" data-plans>
+        <option value="">None</option>
+        <% @plans.select { |plan| plan.kind == kind }.each do |plan| %>
+          <option value="<%= plan.id %>" data-project="<%= plan.project_id %>" <%= "selected" if issue["#{kind}_id"] == plan.id %>><%= plan.name %></option>
+        <% end %>
+      </select>
+    </label>
+  <% end %>
+  <% choices = @all.reject { |i| i.id == issue.id } %>
+  <label>Parent <%= f.collection_select :parent_id, choices, :id, :label, selected: issue.parent_id, include_blank: "None" %></label>
+  <label class="wide">Blocked by <%= f.collection_select :blockers, choices, :id, :label, {selected: issue.blocker_ids}, multiple: true, size: 3 %></label>
+  <%= f.submit issue.persisted? ? "Save changes" : "Create issue", class: "primary wide" %>
+<% end %>

@@ -1,0 +1,11 @@
+<article class="card" draggable="<%= @me.editor? %>" data-id="<%= issue.id %>" data-version="<%= issue.lock_version %>" data-project="<%= issue.project_id %>">
+  <small><%= issue.key %> · <%= issue.kind %></small>
+  <%= link_to issue.title, root_path(@filters.merge(issue: issue.id, page: @page)), class: "title" %>
+  <div class="meta"><b class="<%= issue.priority %>"><%= issue.priority %></b>
+    <%= issue.assignee&.name || issue.legacy_assignee || "Unassigned" %></div>
+  <% if issue.blocked? %><strong class="blocked">Blocked</strong><% end %>
+  <% if issue.release || issue.sprint || issue.milestone %><p><%= [issue.release,issue.sprint,issue.milestone].compact.map(&:name).join(" · ") %></p><% end %>
+  <% if @me.editor? %>
+    <select data-move aria-label="Status for <%= issue.key %>"><%= options_for_select Issue::STATES, issue.status %></select>
+  <% else %><small><%= issue.status %></small><% end %>
+</article>

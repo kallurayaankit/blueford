@@ -1,0 +1,63 @@
+<% if @me.admin? %>
+<section class="panel">
+<h2>New project</h2>
+<%= form_with url: projects_path, class: "fields" do |f| %>
+  <label>Project name <%= f.text_field :name, required: true %></label>
+  <label>Project key <%= f.text_field :code, pattern: "[A-Za-z][A-Za-z0-9]{1,5}", required: true, placeholder: "WEB" %></label>
+  <%= f.submit "Create project", class: "primary" %>
+<% end %>
+<% @projects.each do |p| %>
+<details><summary><%= p.name %> · Project ID <%= p.id %> · Work limits</summary>
+  <p>Set zero for unlimited work in a column.</p>
+  <%= form_with url: projects_path, class: "fields" do |f| %>
+    <%= f.hidden_field :id, value: p.id %>
+    <% Issue::STATES.each do |state| %>
+      <label><%= state %><%= number_field_tag "limits[#{state}]", p.limits[state].to_i, min: 0, max: 10000 %></label>
+    <% end %>
+    <%= f.submit "Save limits" %>
+  <% end %>
+</details>
+<% end %>
+</section>
+<section class="panel">
+  <h2>Workspace access</h2>
+  <p>Members can see all projects in this workspace. Editors can change issues and plans. Admins manage projects, access and imports.</p>
+  <% @workspace.users.order(:name).each do |person| %>
+    <article><%= person.name %> · <%= person.email %> · Member ID <%= person.id %>
+    <% if person != @me %>
+      <%= form_with url: members_path, class: "inline" do |f| %>
+        <%= f.hidden_field :id, value: person.id %>
+        <%= f.select :role, options_for_select(%w[viewer editor admin], person.role), {}, "aria-label": "Role for #{person.name}" %>
+        <label><%= f.check_box :active, checked: person.active %> Active</label>
+        <%= f.submit "Update access" %>
+      <% end %>
+    <% end %></article>
+  <% end %>
+  <%= form_with url: members_path, class: "fields" do |f| %>
+    <label>Name <%= f.text_field :name, required: true %></label>
+    <label>Email <%= f.email_field :email, required: true %></label>
+    <label>Password <%= f.password_field :password, required: true, minlength: 12, autocomplete: "new-password" %></label>
+    <label>Role <%= f.select :role, %w[viewer editor admin] %></label>
+    <%= f.submit "Add member" %>
+  <% end %>
+</section>
+<section class="panel"><h2>Import Blueford Local</h2>
+<p>Use My workspace → Export workspace in Local. Imported data becomes visible to all members here. Choose a trusted export with unused project keys.</p>
+<%= form_with url: import_path, multipart: true, class: "inline" do |f| %>
+  <%= f.file_field :file, required: true, accept: ".json", "aria-label": "Workspace JSON" %><%= f.submit "Import workspace" %>
+<% end %>
+</section>
+<% end %>
+<% if @me.saved_views.any? %>
+<section class="panel"><h2>My saved views</h2>
+  <% @me.saved_views.each_key do |name| %>
+    <%= button_to "Remove #{name}", views_path, params: { name: name, remove: 1 } %>
+  <% end %>
+</section>
+<% end %>
+<section class="panel"><h2>Reporting exports</h2>
+<p>Workspace-wide JSON Lines. Titles may contain sensitive information. Review before sharing.</p>
+<div class="inline"><% %w[issues projects plans dependencies events].each do |collection| %>
+  <%= link_to collection.capitalize, "/api/v1/#{collection}.jsonl" %>
+<% end %></div><p>First 500 records. Use the API cursor for additional pages.</p>
+</section>

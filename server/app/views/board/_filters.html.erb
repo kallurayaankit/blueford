@@ -1,0 +1,18 @@
+<div class="toolbar">
+<%= form_with url: root_path, method: :get, class: "filters" do |f| %>
+  <%= hidden_field_tag :view, @view %>
+  <%= hidden_field_tag :project_id, @project.id if @project %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Search issues   /", "aria-label": "Search issues", maxlength: 150 %>
+  <% {status: Issue::STATES, priority: Issue::PRIORITIES, kind: Issue::KINDS, assignee_id: @members.map { |m| [m.name,m.id] }, plan_id: @plans.map { |p| ["#{p.kind} · #{p.name}",p.id] }}.each do |field, options| %>
+    <% text = field.to_s.delete_suffix("_id").humanize %>
+    <%= f.select field, options_for_select(options, params[field]), {include_blank: text}, "aria-label": "Filter by #{text.downcase}" %>
+  <% end %>
+  <%= f.submit "Apply" %><%= link_to "Reset", root_path(view: @view, project_id: @project&.id) %>
+<% end %>
+<details><summary>Save view</summary>
+  <%= form_with url: views_path, class: "inline" do |f| %>
+    <% @filters.each do |k,v| %><%= hidden_field_tag k, v %><% end %>
+    <%= f.text_field :name, placeholder: "View name", "aria-label": "View name", required: true, maxlength: 40 %>
+    <%= f.submit "Save current filters" %>
+  <% end %>
+</details></div>
